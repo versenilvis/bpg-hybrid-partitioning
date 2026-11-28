@@ -6,3 +6,5 @@ build/
 dist/
 *.egg-info/
 src/*.egg-info/
+
+/src/benchbase-tpcc/data/tpch-sf0.1/lineitem.tbl
