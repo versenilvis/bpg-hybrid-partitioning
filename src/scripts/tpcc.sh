@@ -89,6 +89,6 @@ fi
 printf 'PostgreSQL log: %s/postgres.log\nBenchmark results: %s/results\n' "$output_dir" "$output_dir"
 
 if [[ "${TPCC_LOG_SQL:-1}" == 1 ]]; then
-    python3 "$src_dir/min-term/workload.py" "$output_dir/postgres.log" \
+    python3 "$src_dir/min_term/workload.py" "$output_dir/postgres.log" \
         "$pg_bin/psql" "${connection[@]}" -d tpcc_smoke
 fi
