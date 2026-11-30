@@ -1,0 +1,12 @@
+.git
+.scratch
+__pycache__
+*.pyc
+build
+dist
+*.egg-info
+src/*.egg-info
+src/benchbase-tpcc
+src/result
+.env
+note.md
