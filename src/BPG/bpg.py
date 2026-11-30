@@ -3,9 +3,9 @@ import networkx as nx
 import numpy as np
 from scipy.sparse import csr_array
 try:
-    from .partition_scheme import PartitionScheme
+    from ..newsql.partition_scheme import PartitionScheme
 except ImportError:
-    from partition_scheme import PartitionScheme
+    from newsql.partition_scheme import PartitionScheme
 
 
 class PartitionScheme_BPG():
@@ -145,3 +145,7 @@ def bpg_partition(partition_scheme: PartitionScheme, site_num: int = 2, step_siz
     labels = solver.run()
     bpg_mapper = BPG_PartitionScheme(partition_scheme.heat_graph, labels, coarse_to_nodes=bpg_prep.coarse_to_nodes)
     return bpg_mapper.run()
+
+
+if __name__ == "__main__":
+    """Chạy bpg"""

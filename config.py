@@ -1,3 +1,5 @@
+"""File này hơi thừa r. Do mình ko tự viết code cho newsql nx"""
+
 from __future__ import annotations
 import os
 

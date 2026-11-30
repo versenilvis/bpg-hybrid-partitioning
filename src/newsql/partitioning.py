@@ -3,9 +3,9 @@ import copy
 import networkx as nx
 try:
     from .partition_scheme import PartitionScheme
-    from .bpg import bpg_partition
+    from ..BPG.bpg import bpg_partition
 except ImportError:
-    from partition_scheme import PartitionScheme
+    from newsql.partition_scheme import PartitionScheme
     from bpg import bpg_partition
 
 
