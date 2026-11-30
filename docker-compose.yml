@@ -38,7 +38,8 @@ services:
       PGDATABASE: tpcc_smoke
       PG_LOG_PATH: /var/lib/postgresql/data/log/postgres.log
     volumes:
-      - ./src/result:/app/src/result
+      - ./src:/app/src
+      - ./test:/app/test
       - pg_data:/var/lib/postgresql/data
 
 volumes:

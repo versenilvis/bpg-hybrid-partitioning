@@ -22,7 +22,7 @@ COPY pyproject.toml README.md ./
 COPY src/ ./src/
 COPY test/ ./test/
 
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir -e .
 
 COPY --from=benchbase-builder /opt/benchbase /opt/benchbase
 ENV BENCHBASE_DIR=/opt/benchbase
