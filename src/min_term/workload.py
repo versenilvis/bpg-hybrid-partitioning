@@ -10,8 +10,12 @@ import subprocess
 
 from sqlglot import exp, parse
 
-from parser import read_executions
-from sqlgot import _parse_query
+try:
+    from .parser import read_executions
+    from .sqlgot import _parse_query
+except ImportError:
+    from parser import read_executions
+    from sqlgot import _parse_query
 
 
 def tpcc_schema():

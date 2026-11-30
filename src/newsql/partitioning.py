@@ -6,7 +6,7 @@ try:
     from ..BPG.bpg import bpg_partition
 except ImportError:
     from newsql.partition_scheme import PartitionScheme
-    from bpg import bpg_partition
+    from BPG.bpg import bpg_partition
 
 
 class FirstPartitioning(): # Algorithm 5
