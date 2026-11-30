@@ -18,8 +18,18 @@ except ImportError:
     from sqlgot import _parse_query
 
 
+import os
+
+
 def tpcc_schema():
-    ddl = Path(__file__).resolve().parents[1] / "benchbase-tpcc/src/main/resources/benchmarks/tpcc/ddl-postgres.sql"
+    candidates = [
+        Path(os.environ["TPCC_DDL_PATH"]) if os.environ.get("TPCC_DDL_PATH") else None,
+        Path("/opt/benchbase/ddl-postgres.sql"),
+        Path(__file__).resolve().parents[1] / "benchbase-tpcc/src/main/resources/benchmarks/tpcc/ddl-postgres.sql",
+    ]
+    ddl = next((p for p in candidates if p is not None and p.is_file()), None)
+    if ddl is None:
+        raise FileNotFoundError("Cannot find BenchBase tpcc ddl-postgres.sql")
     return {
         node.this.this.name: {c.name for c in node.this.expressions if isinstance(c, exp.ColumnDef)}
         for node in parse(ddl.read_text(), read="postgres")

@@ -39,6 +39,7 @@ def export_datablocks(log: Path) -> tuple[Path, int]:
             stream.write("\n]\n")
             stream.close()
             temporary.replace(destination)
+            destination.chmod(0o644)
         finally:
             temporary.unlink(missing_ok=True)
     return destination, count

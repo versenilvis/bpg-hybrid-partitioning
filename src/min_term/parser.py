@@ -35,8 +35,8 @@ def read_executions(log_path: Path):
                 params = {}
                 executions.append((sql[1].strip(), params))
                 pending[pid] = params
-        elif level == "DETAIL" and previous is not None and message.startswith("parameters: "):
-            detail = message.removeprefix("parameters: ")
+        elif level == "DETAIL" and previous is not None and message.lower().startswith("parameters: "):
+            detail = message[len("parameters: "):]
             pos = 0
             while pos < len(detail):
                 match = _PARAM.match(detail, pos)
