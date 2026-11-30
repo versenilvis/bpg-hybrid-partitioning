@@ -37,7 +37,12 @@ Repository = "https://github.com/versenilvis/bpg-hybrid-partitioning.git"
 bpg-partitioning = "bpg_partitioning.main:main"
 
 [tool.setuptools]
-packages = ["bpg_partitioning"]
+packages = [
+    "bpg_partitioning",
+    "bpg_partitioning.BPG",
+    "bpg_partitioning.newsql",
+    "bpg_partitioning.min_term",
+]
 
 [tool.setuptools.package-dir]
 bpg_partitioning = "src"
