@@ -11,14 +11,14 @@ sys.dont_write_bytecode = True
 TEST_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TEST_DIR.parent / "src"))
 sys.path.insert(0, str(TEST_DIR))
-from partitioning import Partitioning, PartitioningUnbalancedGraph as Unbalanced, PartitioningMinimumCutGraph as MinCut
+from newsql.partitioning import Partitioning, PartitioningUnbalancedGraph as Unbalanced, PartitioningMinimumCutGraph as MinCut
 from test_unbalanced_graph import GraphCase, CompactRunner, scheme, community_fixture
 
 
 class TestPartitioning(GraphCase):
     def setUp(self):
         """Chặn nhánh FirstPartitioning để suite chỉ kiểm tra ba class được yêu cầu."""
-        guard = patch('partitioning.FirstPartitioning', side_effect=AssertionError('FirstPartitioning nằm ngoài phạm vi test'))
+        guard = patch('newsql.partitioning.FirstPartitioning', side_effect=AssertionError('FirstPartitioning nằm ngoài phạm vi test'))
         guard.start()
         self.addCleanup(guard.stop)
 

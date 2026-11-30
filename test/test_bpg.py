@@ -13,7 +13,7 @@ sys.path.insert(0, str(TEST_DIR.parent / "src"))
 sys.path.insert(0, str(TEST_DIR))
 import numpy as np
 from scipy.sparse import csr_array
-from bpg import BregmanProximalGradient
+from BPG.bpg import BregmanProximalGradient
 
 
 def objective(W, X):
@@ -59,8 +59,8 @@ class TestBPG(unittest.TestCase):
         """Cố định RNG, quan sát X trước argmax; giữ nguyên phép tính thật của class."""
         W = self.W if W is None else W
         R = self.R if R is None else R
-        with patch('bpg.np.random.default_rng') as rng, \
-             patch('bpg.np.argmax', wraps=np.argmax) as rounding, np.errstate(all='ignore'):
+        with patch('BPG.bpg.np.random.default_rng') as rng, \
+             patch('BPG.bpg.np.argmax', wraps=np.argmax) as rounding, np.errstate(all='ignore'):
             rng.return_value.random.return_value = R.copy()
             labels = BregmanProximalGradient(W, R.shape[1], step, iterations).run()
         rng.return_value.random.assert_called_once_with(R.shape)

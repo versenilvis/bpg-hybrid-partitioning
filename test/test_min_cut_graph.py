@@ -11,7 +11,7 @@ sys.dont_write_bytecode = True
 TEST_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TEST_DIR.parent / "src"))
 sys.path.insert(0, str(TEST_DIR))
-from partitioning import PartitioningMinimumCutGraph as MinCut
+from newsql.partitioning import PartitioningMinimumCutGraph as MinCut
 from test_unbalanced_graph import GraphCase, CompactRunner, scheme, community_fixture
 
 
