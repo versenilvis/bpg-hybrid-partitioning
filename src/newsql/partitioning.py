@@ -337,7 +337,10 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
             vertices = list(vertices)
             if not set(vertices).issubset(source_vertices):
                 continue
-            trial_scheme = copy.deepcopy(partition_scheme)
+            trial_scheme = PartitionScheme(
+                partition_scheme.heat_graph,
+                {pid: set(vs) for pid, vs in partition_scheme.partitions.items()},
+            )
             trial_scheme = self.migrateTuple(trial_scheme, vertices, origin_partition, target_partition)
 
             # Kiểm tra cân bằng tải của trial_scheme
@@ -460,7 +463,10 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
         ]
 
         for vertex, target_partition in candidates:
-            trial_scheme = copy.deepcopy(partition_scheme)
+            trial_scheme = PartitionScheme(
+                partition_scheme.heat_graph,
+                {pid: set(vs) for pid, vs in partition_scheme.partitions.items()},
+            )
 
             self.createReplication(
                 trial_scheme,

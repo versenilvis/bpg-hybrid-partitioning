@@ -10,16 +10,26 @@ import subprocess
 
 from sqlglot import exp, parse
 
-if __package__:
+try:
     from .parser import read_executions
     from .sqlgot import _parse_query
-else:
+except ImportError:
     from parser import read_executions
     from sqlgot import _parse_query
 
 
+import os
+
+
 def tpcc_schema():
-    ddl = Path(__file__).resolve().parents[1] / "benchbase-tpcc/src/main/resources/benchmarks/tpcc/ddl-postgres.sql"
+    candidates = [
+        Path(os.environ["TPCC_DDL_PATH"]) if os.environ.get("TPCC_DDL_PATH") else None,
+        Path("/opt/benchbase/ddl-postgres.sql"),
+        Path(__file__).resolve().parents[1] / "benchbase-tpcc/src/main/resources/benchmarks/tpcc/ddl-postgres.sql",
+    ]
+    ddl = next((p for p in candidates if p is not None and p.is_file()), None)
+    if ddl is None:
+        raise FileNotFoundError("Cannot find BenchBase tpcc ddl-postgres.sql")
     return {
         node.this.this.name: {c.name for c in node.this.expressions if isinstance(c, exp.ColumnDef)}
         for node in parse(ddl.read_text(), read="postgres")
@@ -38,6 +48,7 @@ def conjuncts(node):
 
 
 def query_template_parser(schema):
+    """Tạo hàm parse và cache template điều kiện lọc cho từng câu SQL"""
     @lru_cache(None)
     def template(sql):
         statement, = _parse_query(sql)
@@ -87,6 +98,7 @@ def query_template_parser(schema):
 
 
 def bound_predicates(atoms, params):
+    """Thay thế tham số $1, $2... bằng giá trị thật và giữ thứ tự không trùng"""
     bound = []
     for column, op, raw in atoms:
         if raw.startswith("$"):
@@ -99,8 +111,8 @@ def collect(log):
     schema = tpcc_schema()
     groups = {table: {} for table in schema}
     skipped = Counter()
-
     template = query_template_parser(schema)
+
     for sql, params in read_executions(log):
         if not re.match(r"(SELECT|UPDATE|DELETE)\b", sql, re.I):
             continue

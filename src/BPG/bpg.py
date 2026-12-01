@@ -94,19 +94,22 @@ class BregmanProximalGradient(): # BPG
         # Chuẩn hóa X theo dòng
         X = X / X.sum(axis=1, keepdims=True)
 
+        d = self.W @ np.ones(N)
         for t in range(self.iterations_num):
             print(f"Vòng lặp thứ {t + 1}/{self.iterations_num}")
             G = np.empty_like(X)
+            WX = self.W @ X
 
             for i in range(K):
-                # Công thức đạo hàm
-                A = (X[:, i] @ (self.W @ np.ones(N))) * (self.W @ np.ones(N) - 2 * (self.W @ X[:, i]))
-                B = (X[:, i] @ (self.W @ (np.ones(N) - X[:, i]))) * (self.W @ np.ones(N))
-                C = (X[:, i] @ (self.W @ np.ones(N))) ** 2
-                C = max(C, 1e-12) # Tránh việc C = 0
+                # công thức đạo hàm
+                wx_i = WX[:, i]
+                vol_i = X[:, i] @ d
+                cut_i = X[:, i] @ (d - wx_i)
+                A = vol_i * (d - 2 * wx_i)
+                B = cut_i * d
+                C = max(vol_i ** 2, 1e-12) # tránh việc c = 0
 
-                g = (A - B) / C
-                G[:, i] = g
+                G[:, i] = (A - B) / C
 
 
             log_Y = np.log(np.maximum(X, 1e-12)) - self.step_size * G

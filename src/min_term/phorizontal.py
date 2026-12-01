@@ -5,10 +5,10 @@ from collections import defaultdict
 from itertools import product
 
 
-if __package__:
+try:
     from .com_min import _ATOM, column_matches, com_min, observed_tables
     from .parser import latest_log
-else:
+except ImportError:
     from com_min import _ATOM, column_matches, com_min, observed_tables
     from parser import latest_log
 

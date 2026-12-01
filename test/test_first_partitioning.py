@@ -15,8 +15,8 @@ TEST_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TEST_DIR.parent / "src"))
 sys.path.insert(0, str(TEST_DIR))
 import networkx as nx
-from partition_scheme import PartitionScheme
-from partitioning import FirstPartitioning, Partitioning
+from newsql.partition_scheme import PartitionScheme
+from newsql.partitioning import FirstPartitioning, Partitioning
 from test_unbalanced_graph import GraphCase, CompactRunner, scheme, cut_weight
 
 

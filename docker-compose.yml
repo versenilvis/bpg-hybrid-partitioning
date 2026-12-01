@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: benchbase
+      POSTGRES_PASSWORD: benchbase_tpcc_pass
+      POSTGRES_DB: tpcc_smoke
+    command:
+      - postgres
+      - -c
+      - "log_line_prefix=%m [%p] "
+      - -c
+      - logging_collector=on
+      - -c
+      - log_directory=log
+      - -c
+      - log_filename=postgres.log
+      - -c
+      - log_statement=none
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U benchbase -d tpcc_smoke"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: benchbase
+      PGPASSWORD: benchbase_tpcc_pass
+      PGDATABASE: tpcc_smoke
+      PG_LOG_PATH: /var/lib/postgresql/data/log/postgres.log
+    volumes:
+      - ./src:/app/src
+      - ./test:/app/test
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  pg_data:

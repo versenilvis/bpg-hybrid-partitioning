@@ -19,7 +19,7 @@ _PARAM = re.compile(r"\$(\d+) = (NULL|'(?:[^']|'')*')(?:, |$)")
 
 
 def read_session_executions(log_path: Path):
-    """Ghép mỗi câu SQL với chi tiết tham số từ cùng tiến trình PostgreSQL."""
+    """Ghép mỗi câu SQL với pid và chi tiết tham số từ cùng tiến trình PostgreSQL."""
     executions = []
     pending = {}
 
@@ -35,8 +35,8 @@ def read_session_executions(log_path: Path):
                 params = {}
                 executions.append((pid, sql[1].strip(), params))
                 pending[pid] = params
-        elif level == "DETAIL" and previous is not None and message.startswith("parameters: "):
-            detail = message.removeprefix("parameters: ")
+        elif level == "DETAIL" and previous is not None and message.lower().startswith("parameters: "):
+            detail = message[len("parameters: "):]
             pos = 0
             while pos < len(detail):
                 match = _PARAM.match(detail, pos)
@@ -62,6 +62,7 @@ def read_session_executions(log_path: Path):
 
 
 def read_executions(log_path: Path):
+    """Ghép mỗi câu SQL với chi tiết tham số từ cùng tiến trình PostgreSQL."""
     return [(sql, params) for _, sql, params in read_session_executions(log_path)]
 
 

@@ -5,9 +5,14 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from com_min import observed_tables
-from parser import latest_log
-from phorizontal import fragment_predicate
+try:
+    from .com_min import observed_tables
+    from .parser import latest_log
+    from .phorizontal import fragment_predicate
+except ImportError:
+    from com_min import observed_tables
+    from parser import latest_log
+    from phorizontal import fragment_predicate
 
 
 def create_datablock(min_terms: Iterable[str], table: str, start_id: int = 0) -> Iterator[dict]:
@@ -34,6 +39,7 @@ def export_datablocks(log: Path) -> tuple[Path, int]:
             stream.write("\n]\n")
             stream.close()
             temporary.replace(destination)
+            destination.chmod(0o644)
         finally:
             temporary.unlink(missing_ok=True)
     return destination, count

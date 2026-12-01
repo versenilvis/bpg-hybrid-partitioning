@@ -26,6 +26,30 @@ test-partitioning:
 build: clean
     @python -m build
 
+# chay qua docker compose
+docker-build:
+    @docker compose build
+
+docker-tpcc:
+    @docker compose run --rm app ./src/scripts/tpcc.sh
+
+docker-datablock:
+    @docker compose run --rm app ./src/scripts/datablock.sh
+
+docker-bench:
+    @docker compose run --rm --no-deps app python3 -B src/BPG/benchmark_tpcc.py
+
+docker-matrix:
+    @docker compose run --rm --no-deps app python3 -B src/BPG/create_matrix.py
+
+docker-heatgraph:
+    @docker compose run --rm --no-deps app python3 -B src/newsql/heat_graph.py
+
+docker-all: docker-tpcc docker-datablock docker-matrix docker-bench docker-heatgraph
+
+docker-test:
+    @docker compose run --rm --no-deps app python3 -B test/full_test.py
+
 # day package len pypi
 publish: build
     @python -m twine upload dist/*

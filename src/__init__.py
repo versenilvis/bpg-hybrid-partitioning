@@ -1,14 +1,14 @@
 from __future__ import annotations
 try:
     from . import config
-    from .partition_scheme import PartitionScheme, CreatePartitionScheme
-    from .partitioning import FirstPartitioning, Partitioning, PartitioningUnbalancedGraph, PartitioningMinimumCutGraph
-    from .bpg import PartitionScheme_BPG, BregmanProximalGradient, BPG_PartitionScheme, bpg_partition
+    from .newsql.partition_scheme import PartitionScheme, CreatePartitionScheme
+    from .newsql.partitioning import FirstPartitioning, Partitioning, PartitioningUnbalancedGraph, PartitioningMinimumCutGraph
+    from .BPG.bpg import PartitionScheme_BPG, BregmanProximalGradient, BPG_PartitionScheme, bpg_partition
 except ImportError:
     import config
-    from partition_scheme import PartitionScheme, CreatePartitionScheme
-    from partitioning import FirstPartitioning, Partitioning, PartitioningUnbalancedGraph, PartitioningMinimumCutGraph
-    from bpg import PartitionScheme_BPG, BregmanProximalGradient, BPG_PartitionScheme, bpg_partition
+    from newsql.partition_scheme import PartitionScheme, CreatePartitionScheme
+    from newsql.partitioning import FirstPartitioning, Partitioning, PartitioningUnbalancedGraph, PartitioningMinimumCutGraph
+    from BPG.bpg import PartitionScheme_BPG, BregmanProximalGradient, BPG_PartitionScheme, bpg_partition
 
 __all__ = [
     'config',
@@ -23,4 +23,3 @@ __all__ = [
     'BregmanProximalGradient',
     'bpg_partition',
 ]
-
