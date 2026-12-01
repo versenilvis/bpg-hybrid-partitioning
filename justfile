@@ -42,6 +42,9 @@ docker-bench:
 docker-matrix:
     @docker compose run --rm --no-deps app python3 -B src/BPG/create_matrix.py
 
+docker-bpg:
+    @docker compose run --rm --no-deps app python3 -B src/BPG/run_bpg.py
+
 docker-heatgraph:
     @docker compose run --rm --no-deps app python3 -B src/newsql/heat_graph.py
 
