@@ -18,7 +18,7 @@ _HEADER = re.compile(r"^(?:\d{4}-\d{2}-\d{2} .*? \[(\d+)\] )?([A-Z]+):[ \t]*(.*)
 _PARAM = re.compile(r"\$(\d+) = (NULL|'(?:[^']|'')*')(?:, |$)")
 
 
-def read_executions(log_path: Path):
+def read_session_executions(log_path: Path):
     """Ghép mỗi câu SQL với chi tiết tham số từ cùng tiến trình PostgreSQL."""
     executions = []
     pending = {}
@@ -33,7 +33,7 @@ def read_executions(log_path: Path):
             sql = re.match(r"(?:statement|execute [^:]+):\s*(.*)", message, re.S)
             if sql:
                 params = {}
-                executions.append((sql[1].strip(), params))
+                executions.append((pid, sql[1].strip(), params))
                 pending[pid] = params
         elif level == "DETAIL" and previous is not None and message.startswith("parameters: "):
             detail = message.removeprefix("parameters: ")
@@ -59,6 +59,10 @@ def read_executions(log_path: Path):
     if lines:
         consume(lines)
     return executions
+
+
+def read_executions(log_path: Path):
+    return [(sql, params) for _, sql, params in read_session_executions(log_path)]
 
 
 def parse_postgres_log(log_path: str | Path | None = None) -> list[str]:

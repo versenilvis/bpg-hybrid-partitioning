@@ -5,8 +5,12 @@ from collections import defaultdict
 from itertools import product
 
 
-from com_min import _ATOM, column_matches, com_min, observed_tables
-from parser import latest_log
+if __package__:
+    from .com_min import _ATOM, column_matches, com_min, observed_tables
+    from .parser import latest_log
+else:
+    from com_min import _ATOM, column_matches, com_min, observed_tables
+    from parser import latest_log
 
 
 def phorizontal(terms: list[str]) -> list[str]:

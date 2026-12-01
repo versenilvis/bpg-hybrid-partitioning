@@ -1,6 +1,5 @@
 from __future__ import annotations
 import random
-from faker import Faker
 import networkx as nx
 
 
@@ -14,6 +13,8 @@ class PartitionScheme():
 class CreatePartitionScheme():
     """dữ liệu giả, sau này sẽ chuyển thành hàm Database -> Partitioning Scheme"""
     def __init__(self, num_records: int = 10, seed: int = 42):
+        from faker import Faker
+
         self.num_records = num_records
         self.seed = seed
         self.fake = Faker()

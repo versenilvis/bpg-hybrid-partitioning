@@ -10,8 +10,12 @@ import subprocess
 
 from sqlglot import exp, parse
 
-from parser import read_executions
-from sqlgot import _parse_query
+if __package__:
+    from .parser import read_executions
+    from .sqlgot import _parse_query
+else:
+    from parser import read_executions
+    from sqlgot import _parse_query
 
 
 def tpcc_schema():
@@ -33,11 +37,7 @@ def conjuncts(node):
         yield node
 
 
-def collect(log):
-    schema = tpcc_schema()
-    groups = {table: {} for table in schema}
-    skipped = Counter()
-
+def query_template_parser(schema):
     @lru_cache(None)
     def template(sql):
         statement, = _parse_query(sql)
@@ -83,6 +83,24 @@ def collect(log):
             atoms[table].append((col.name.lower(), op, raw))
         return atoms, None
 
+    return template
+
+
+def bound_predicates(atoms, params):
+    bound = []
+    for column, op, raw in atoms:
+        if raw.startswith("$"):
+            raw = params[raw[1:]]
+        bound.append(f"{column} {op} {raw}")
+    return tuple(dict.fromkeys(bound))
+
+
+def collect(log):
+    schema = tpcc_schema()
+    groups = {table: {} for table in schema}
+    skipped = Counter()
+
+    template = query_template_parser(schema)
     for sql, params in read_executions(log):
         if not re.match(r"(SELECT|UPDATE|DELETE)\b", sql, re.I):
             continue
@@ -92,17 +110,13 @@ def collect(log):
                 skipped[reason] += 1
             continue
         for table, atoms in filters.items():
-            bound = []
-            for column, op, raw in atoms:
-                if raw.startswith("$"):
-                    if raw[1:] not in params:
-                        skipped["missing parameters"] += 1
-                        break
-                    raw = params[raw[1:]]
-                bound.append(f"{column} {op} {raw}")
-            else:
-                templates = groups[table].setdefault(tuple(dict.fromkeys(bound)), Counter())
-                templates[sql] += 1
+            try:
+                predicates = bound_predicates(atoms, params)
+            except KeyError:
+                skipped["missing parameters"] += 1
+                continue
+            templates = groups[table].setdefault(predicates, Counter())
+            templates[sql] += 1
     return groups, skipped
 
 
