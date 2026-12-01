@@ -36,6 +36,9 @@ docker-tpcc:
 docker-datablock:
     @docker compose run --rm app ./src/scripts/datablock.sh
 
+docker-bench:
+    @docker compose run --rm --no-deps app python3 -B src/BPG/benchmark_tpcc.py
+
 docker-test:
     @docker compose run --rm --no-deps app python3 -B test/full_test.py
 
