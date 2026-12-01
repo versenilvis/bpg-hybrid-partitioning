@@ -50,6 +50,8 @@ docker-all: docker-tpcc docker-datablock docker-matrix docker-bench docker-heatg
 docker-test:
     @docker compose run --rm --no-deps app python3 -B test/full_test.py
 
+bench: docker-matrix docker-bench docker-heatgraph
+
 # day package len pypi
 publish: build
     @python -m twine upload dist/*
