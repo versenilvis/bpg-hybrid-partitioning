@@ -1,91 +1,37 @@
 """
-Không dùng mỗi workload.json vì nó thiếu data quá, đồ thị sẽ rất thưa, không có cạnh nào nối giữa các bảng (ví dụ không biết warehouse 1 hay đi cùng district 1, customer, stock nào)
-Nên dùng postgres.log + workload.json và mức transaction (mức transaction là các câu sql nằm giữa BEGIN và COMMIT)
-
 Tạo ma trận kề trọng số làm đầu vào của bpg từ datablock.json, workload.json và postgres.log
 Sau đó chạy bpg để lấy label_vector và phân tán các datablock sang các site
-
-
-Đọc postgres.log -> biết Transaction T gồm các câu SQL nào.
-Tra workload.json -> biết mỗi câu SQL chạm vào những block_id nào -> suy ra Transaction T chạm tập {block_id_1, block_id_2, ...}.
-Đếm số lần các cặp block_id đi chung transaction -> tạo ma trận W.
-Đẩy W vào BregmanProximalGradient -> lấy label_vector -> ghép với datablock.json trong Distribute.
 """
 
 from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
-from functools import lru_cache
-from itertools import combinations
 import json
 from pathlib import Path
 import re
 
 import numpy as np
-from scipy.sparse import coo_array, csr_array
-from sqlglot import exp
+from scipy.sparse import csr_array
 
 try:
     from .bpg import BregmanProximalGradient
     from ..min_term.com_min import observed_tables
-    from ..min_term.parser import latest_log
-    from ..min_term.sqlgot import _parse_query
-    from ..min_term.workload import conjuncts, tpcc_schema
+    from ..min_term.parser import latest_log, read_session_executions
+    from ..min_term.workload import bound_predicates, query_template_parser, tpcc_schema
 except ImportError:
     from bpg_partitioning.BPG.bpg import BregmanProximalGradient
     from bpg_partitioning.min_term.com_min import observed_tables
-    from bpg_partitioning.min_term.parser import latest_log
-    from bpg_partitioning.min_term.sqlgot import _parse_query
-    from bpg_partitioning.min_term.workload import conjuncts, tpcc_schema
+    from bpg_partitioning.min_term.parser import latest_log, read_session_executions
+    from bpg_partitioning.min_term.workload import bound_predicates, query_template_parser, tpcc_schema
 
 
-_HEADER = re.compile(r"^(?:\d{4}-\d{2}-\d{2} .*? \[(\d+)\] )?([A-Z]+):[ \t]*(.*)$", re.S)
-_PARAM = re.compile(r"\$(\d+) = (NULL|'(?:[^']|'')*')(?:, |$)")
-_OP_MAP = {exp.EQ: "=", exp.NEQ: "<>", exp.LT: "<", exp.LTE: "<=", exp.GT: ">", exp.GTE: ">="}
-
-
-def _read_pid_executions(log_path: Path) -> list[tuple[str | None, str, dict[str, str]]]:
-    """Đọc postgres.log và giữ lại pid để gom các câu sql theo từng transaction"""
-    executions: list[tuple[str | None, str, dict[str, str]]] = []
-    pending: dict[str | None, dict[str, str]] = {}
-
-    def consume(lines: list[str]) -> None:
-        record = _HEADER.match("\n".join(lines))
-        if record is None:
-            return
-        pid, level, message = record.groups()
-        previous = pending.pop(pid, None)
-        if level == "LOG":
-            sql = re.match(r"(?:statement|execute [^:]+):\s*(.*)", message, re.S)
-            if sql:
-                params: dict[str, str] = {}
-                executions.append((pid, sql[1].strip(), params))
-                pending[pid] = params
-        elif level == "DETAIL" and previous is not None and message.lower().startswith("parameters: "):
-            detail = message[len("parameters: "):]
-            pos = 0
-            while pos < len(detail):
-                match = _PARAM.match(detail, pos)
-                if not match:
-                    previous.clear()
-                    break
-                previous[match[1]] = match[2]
-                pos = match.end()
-
-    lines: list[str] = []
-    with log_path.open(encoding="utf-8") as stream:
-        for line in stream:
-            line = line.rstrip("\r\n")
-            if line.startswith("\t"):
-                lines.append(line[1:])
-            else:
-                if lines:
-                    consume(lines)
-                lines = [line]
-    if lines:
-        consume(lines)
-    return executions
+_TX_BEGIN = re.compile(r"(?:BEGIN|START\s+TRANSACTION)\b", re.I)
+_TX_END = re.compile(
+    r"(?:COMMIT|END|ROLLBACK|ABORT)(?:\s+(?:WORK|TRANSACTION))?"
+    r"(?:\s+AND\s+(?:NO\s+)?CHAIN)?\s*;?",
+    re.I,
+)
 
 
 def _build_table_block_index(
@@ -127,7 +73,6 @@ def _build_table_block_index(
 def _extract_statement_blocks(
     sql: str,
     params: dict[str, str],
-    schema: dict[str, set[str]],
     table_index: dict[str, tuple[dict[str, int], dict[int, set[int]], set[int]]],
     template_fn,
 ) -> set[int]:
@@ -135,7 +80,7 @@ def _extract_statement_blocks(
     if not re.match(r"(SELECT|UPDATE|DELETE)\b", sql, re.I):
         return set()
 
-    filters = template_fn(sql)
+    filters, _ = template_fn(sql)
     if not filters:
         return set()
 
@@ -145,24 +90,20 @@ def _extract_statement_blocks(
             continue
         term_to_idx, term_to_blocks, all_blocks = table_index[table]
 
+        try:
+            predicates = bound_predicates(atoms, params)
+        except KeyError:
+            continue
+
         matched_blocks: set[int] | None = None
-        valid = True
-        for column, op, raw in atoms:
-            if raw.startswith("$"):
-                if raw[1:] not in params:
-                    valid = False
-                    break
-                raw = params[raw[1:]]
-            term = f"{column} {op} {raw}"
+        for term in predicates:
             term_idx = term_to_idx.get(term)
             if term_idx is None:
-                valid = False
+                matched_blocks = set()
                 break
             blocks = term_to_blocks[term_idx]
             matched_blocks = blocks.copy() if matched_blocks is None else (matched_blocks & blocks)
 
-        if not valid:
-            continue
         if matched_blocks is None:
             matched_blocks = all_blocks
         touched_blocks.update(matched_blocks)
@@ -175,77 +116,26 @@ def extract_transactions(log_path: Path, workload_data: dict) -> list[set[int]]:
 
     Mỗi transaction trả về tập các block_id mà transaction đó đã truy cập
     """
-    schema = tpcc_schema()
     table_index = _build_table_block_index(log_path, workload_data)
-
-    @lru_cache(None)
-    def parse_template(sql: str) -> dict[str, list[tuple[str, str, str]]] | None:
-        (statement,) = _parse_query(sql)
-        tables = list(statement.find_all(exp.Table))  # type: ignore
-        if not any(t.name.lower() in schema and t.db in ("", "public") for t in tables):
-            return None
-        if (
-            statement.find(exp.Subquery, exp.CTE) is not None  # type: ignore
-            or any(t.db not in ("", "public") or t.name.lower() not in schema for t in tables)
-            or len({t.name.lower() for t in tables}) != len(tables)
-        ):
-            return None
-
-        aliases = {t.alias_or_name.lower(): t.name.lower() for t in tables}
-        atoms: dict[str, list[tuple[str, str, str]]] = {table: [] for table in aliases.values()}
-
-        def owner(column: exp.Column) -> str | None:
-            matches = [
-                table
-                for alias, table in aliases.items()
-                if (not column.table or column.table.lower() == alias)
-                and column.name.lower() in schema[table]
-            ]
-            return matches[0] if len(matches) == 1 else None
-
-        where = statement.args.get("where")  # type: ignore
-        conditions = [where.this] if where else []  # type: ignore
-        for join in statement.find_all(exp.Join):  # type: ignore
-            if join.side or join.args.get("using"):
-                return None
-            if join.args.get("on") is not None:
-                conditions.append(join.args["on"])
-
-        for node in (part for condition in conditions for part in conjuncts(condition)):
-            if not isinstance(node, tuple(_OP_MAP)):
-                return None
-            col, value = node.this, node.expression
-            table = owner(col) if isinstance(col, exp.Column) else None
-            if table is None:
-                return None
-            if isinstance(value, exp.Column) and owner(value) not in (None, table):
-                continue
-            if not isinstance(value, (exp.Parameter, exp.Literal, exp.Neg)):
-                return None
-            raw = value.sql(dialect="postgres")
-            if not re.fullmatch(r"\$\d+|[+-]?\d+(?:\.\d+)?|'(?:[^']|'')*'", raw, re.S):
-                return None
-            atoms[table].append((col.name.lower(), _OP_MAP[type(node)], raw))
-        return atoms
+    parse_template = query_template_parser(tpcc_schema())
 
     transactions: list[set[int]] = []
     active_tx: dict[str | None, set[int]] = {}
 
-    for pid, sql, params in _read_pid_executions(log_path):
-        head = sql.lstrip().split(None, 1)[0].upper() if sql.strip() else ""
-        if head == "BEGIN":
-            active_tx[pid] = set()
+    for pid, sql, params in read_session_executions(log_path):
+        if _TX_BEGIN.match(sql):
+            active_tx.setdefault(pid, set())
             continue
-        if head == "COMMIT":
+        if _TX_END.fullmatch(sql):
             blocks = active_tx.pop(pid, None)
-            if blocks:
+            is_rollback = bool(re.match(r"(?:ROLLBACK|ABORT)\b", sql, re.I))
+            if blocks and not is_rollback:
                 transactions.append(blocks)
-            continue
-        if head == "ROLLBACK":
-            active_tx.pop(pid, None)
+            if re.search(r"\bAND\s+CHAIN\b", sql, re.I):
+                active_tx[pid] = set()
             continue
 
-        blocks = _extract_statement_blocks(sql, params, schema, table_index, parse_template)
+        blocks = _extract_statement_blocks(sql, params, table_index, parse_template)
         if not blocks:
             continue
         if pid in active_tx:
@@ -259,28 +149,29 @@ def extract_transactions(log_path: Path, workload_data: dict) -> list[set[int]]:
 def create_adjacency_matrix(num_blocks: int, transactions: list[set[int]]) -> csr_array:
     """Xây dựng ma trận kề trọng số W (N x N) dạng thưa cho bpg
 
-    W[i, j] là số lần datablock i và datablock j cùng xuất hiện trong một transaction
+    Mỗi hàng của ma trận liên thuộc A là một transaction, mỗi cột là một block_id
+    Tích A^T @ A (bỏ đường chéo chính) cho ra W[i, j] là số transaction cùng chạm i và j
     """
-    edge_weights: Counter[tuple[int, int]] = Counter()
+    indices: list[int] = []
+    indptr: list[int] = [0]
     for blocks in transactions:
         if len(blocks) < 2:
             continue
-        for u, v in combinations(sorted(blocks), 2):
-            edge_weights[(u, v)] += 1
+        indices.extend(sorted(blocks))
+        indptr.append(len(indices))
 
-    if not edge_weights:
+    if len(indptr) == 1:
         return csr_array((num_blocks, num_blocks), dtype=np.float64)
 
-    rows: list[int] = []
-    cols: list[int] = []
-    data: list[float] = []
-    for (u, v), weight in edge_weights.items():
-        w = float(weight)
-        rows.extend((u, v))
-        cols.extend((v, u))
-        data.extend((w, w))
-
-    return coo_array((data, (rows, cols)), shape=(num_blocks, num_blocks), dtype=np.float64).tocsr()
+    incidence = csr_array(
+        ([1.0] * len(indices), indices, indptr),
+        shape=(len(indptr) - 1, num_blocks),
+        dtype=np.float64,
+    )
+    weights = (incidence.T @ incidence).tocsr()
+    weights.setdiag(0.0)
+    weights.eliminate_zeros()
+    return weights
 
 
 @dataclass
@@ -315,8 +206,8 @@ class Distribute:
 def run_bpg_from_log(
     log_path: Path | None = None,
     site_num: int = 2,
-    step_size: float = 1.0,
-    iterations_num: int = 50,
+    step_size: float = 100.0,
+    iterations_num: int = 200,
     seed: int = 42,
 ) -> tuple[csr_array, np.ndarray, dict[int, list[dict]]]:
     """Chạy trọn luồng tạo ma trận W -> BPG -> Distribute từ thư mục kết quả mới nhất"""
