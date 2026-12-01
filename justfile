@@ -39,6 +39,14 @@ docker-datablock:
 docker-bench:
     @docker compose run --rm --no-deps app python3 -B src/BPG/benchmark_tpcc.py
 
+docker-matrix:
+    @docker compose run --rm --no-deps app python3 -B src/BPG/create_matrix.py
+
+docker-heatgraph:
+    @docker compose run --rm --no-deps app python3 -B src/newsql/heat_graph.py
+
+docker-all: docker-tpcc docker-datablock docker-matrix docker-bench docker-heatgraph
+
 docker-test:
     @docker compose run --rm --no-deps app python3 -B test/full_test.py
 
