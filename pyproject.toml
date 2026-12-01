@@ -21,7 +21,6 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Mathematics",
 ]
 dependencies = [
-    "Faker",
     "networkx",
     "numpy",
     "prettytable",

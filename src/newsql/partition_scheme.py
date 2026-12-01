@@ -1,5 +1,4 @@
 from __future__ import annotations
-import random
 import networkx as nx
 
 
@@ -8,87 +7,19 @@ class PartitionScheme():
     def __init__(self, heat_graph: nx.Graph, partitions: dict[int, set[int]]):
         self.heat_graph = heat_graph
         self.partitions = partitions
+        """
+        partitions = {
+            1: {0, 1, 2},  # Máy A chứa đỉnh 0, 1, 2
+            2: {3, 4}      # Máy B chứa đỉnh 3, 4
+        }
+        """
 
 
 class CreatePartitionScheme():
-    """dữ liệu giả, sau này sẽ chuyển thành hàm Database -> Partitioning Scheme"""
-    def __init__(self, num_records: int = 10, seed: int = 42):
-        from faker import Faker
-
-        self.num_records = num_records
-        self.seed = seed
-        self.fake = Faker()
-        Faker.seed(seed)
-        random.seed(seed)
-        self.data: list[dict] = []
-        self.transactions: list[dict] = []
+    """Xây dựng đồ thị nhiệt từ nhật ký giao dịch."""
+    def __init__(self, transactions: list[dict]):
+        self.transactions = transactions
         self.heat_graph: nx.Graph | None = None
-
-    # mock database, thông tin các khách hàng, mỗi người có mã số ID, tên, email, số điện thoại, số dư tiền
-    def generate_mock_data(self) -> list[dict]:
-        self.data = []
-        for i in range(1, self.num_records + 1):
-            record = {
-                'id': i,
-                'name': self.fake.name(),
-                'email': self.fake.email(),
-                'phone': self.fake.phone_number(),
-                'city': self.fake.city(),
-                'balance': round(float(self.fake.random_number(digits=5)), 2)
-            }
-            self.data.append(record)
-        return self.data
-
-    # hàm này tạo nhật ký người dùng truy cập, đại khái là vậy
-    # ví dụ thao tác người dùng bấm trên web/app
-    #
-    # ý nghĩa của bảng này là nó ghi lại xem những ai hay được truy cập cùng nhau trong các giao dịch.
-    # Thuật toán của chúng ta sẽ nhìn vào bảng này để gom những người hay giao dịch chung về cùng một máy chủ,
-    # nhằm triệt tiêu tối đa các giao dịch phân tán làm chậm hệ thống
-    def generate_mock_transactions(self, num_transactions: int = 10) -> list[dict]:
-        if not self.data:
-            self.generate_mock_data()
-
-        self.transactions = []
-        half = max(1, self.num_records // 2)
-        group_1 = [r['id'] for r in self.data if r['id'] <= half]
-        group_2 = [r['id'] for r in self.data if r['id'] > half]
-
-        tx_id = 1
-        # cluster 1 transactions
-        for _ in range(num_transactions // 2):
-            ops = []
-            attrs = ['name', 'email'] if random.random() < 0.6 else ['balance']
-            picked_ids = random.sample(group_1, min(2, len(group_1)))
-            for pid in picked_ids:
-                ops.append({'tuple_id': pid, 'attrs': attrs})
-            self.transactions.append({'tx_id': tx_id, 'ops': ops})
-            tx_id += 1
-
-        # cluster 2 transactions
-        for _ in range(max(1, num_transactions // 2 - 1)):
-            ops = []
-            attrs = ['name', 'email'] if random.random() < 0.6 else ['balance']
-            picked_ids = random.sample(group_2, min(2, len(group_2)))
-            for pid in picked_ids:
-                ops.append({'tuple_id': pid, 'attrs': attrs})
-            self.transactions.append({'tx_id': tx_id, 'ops': ops})
-            tx_id += 1
-
-        # giả sử có 5 người, chia ra 2 nhóm
-        # đoạn code dưới lấy ngẫu nhiên 1 người nhóm 1 và 1 người nhóm 2 nhét chung vào 1 giao dịch, tạo ra giao dịch bắc cầu
-        # 2 nhóm này đại diện cho 2 node trong hệ thống phân tán
-        # nếu như giao dịch chỉ xảy ra trong 1 nhóm mà (tức là trong 1 node) thì bài toán có gì để xử lý nữa đâu
-        if group_1 and group_2:
-            self.transactions.append({
-                'tx_id': tx_id,
-                'ops': [
-                    {'tuple_id': random.choice(group_1), 'attrs': ['name', 'email']},
-                    {'tuple_id': random.choice(group_2), 'attrs': ['name', 'email']}
-                ]
-            })
-
-        return self.transactions
 
     """
     Số đỉnh trên đồ thị: Quyết định bởi số tuple và số loại cột được đọc (phân mảnh dọc)
@@ -100,9 +31,6 @@ class CreatePartitionScheme():
     tương tự nếu có 3 loại phép chiều thì 15
     """
     def build_heat_graph(self) -> nx.Graph:
-        if not self.transactions:
-            self.generate_mock_transactions()
-
         # đếm tần suất truy cập cho mỗi tuple projection
         # mỗi tuple projection là một đỉnh trên đồ thị nhiệt
         node_access_counts: dict[tuple[int, tuple[str, ...]], int] = {}
