@@ -63,8 +63,14 @@ case "$cmd" in
         docker rm -f crdb-site1 >/dev/null 2>&1 || true
         ssh "${vps_user}@${vps_host}" "docker rm -f crdb-site2 >/dev/null 2>&1 || true"
         ;;
+    reset)
+        docker rm -f crdb-site1 >/dev/null 2>&1 || true
+        docker volume rm crdb_site1 >/dev/null 2>&1 || true
+        ssh "${vps_user}@${vps_host}" "docker rm -f crdb-site2 >/dev/null 2>&1 || true; docker volume rm crdb_site2 >/dev/null 2>&1 || true"
+        exec "$0" up
+        ;;
     *)
-        printf 'Usage: %s {up|status|down}\n' "$0" >&2
+        printf 'Usage: %s {up|status|down|reset}\n' "$0" >&2
         exit 1
         ;;
 esac

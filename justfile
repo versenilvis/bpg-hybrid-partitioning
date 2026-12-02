@@ -60,6 +60,9 @@ crdb-status:
 crdb-down:
     @./src/scripts/crdb.sh down
 
+crdb-reset:
+    @./src/scripts/crdb.sh reset
+
 docker-test:
     @docker compose run --rm --no-deps app python3 -B test/full_test.py
 
