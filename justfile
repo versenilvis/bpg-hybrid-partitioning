@@ -50,6 +50,16 @@ docker-heatgraph:
 
 docker-all: docker-tpcc docker-datablock docker-matrix docker-bench docker-heatgraph
 
+# quan ly cum cockroachdb 2 node (local + vps)
+crdb-up:
+    @./src/scripts/crdb.sh up
+
+crdb-status:
+    @./src/scripts/crdb.sh status
+
+crdb-down:
+    @./src/scripts/crdb.sh down
+
 docker-test:
     @docker compose run --rm --no-deps app python3 -B test/full_test.py
 
