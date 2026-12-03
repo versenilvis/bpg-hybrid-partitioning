@@ -19,7 +19,7 @@ if __name__ == "__main__" and not __package__:
     __package__ = "src.BPG"
 
 from .bpg import BregmanProximalGradient
-from .build_matrix import build_matrix_with_transactions
+from .create_matrix import build_matrix_with_transactions
 from ..min_term.parser import latest_log
 
 

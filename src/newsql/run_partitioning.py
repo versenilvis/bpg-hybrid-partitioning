@@ -21,7 +21,10 @@ from .partitioning import Partitioning
 class PartitioningPipeline:
     """
     Tóm lại luồng chạy của bài báo hybrid partitioning:
-
+        1. Xây dựng danh sách giao dịch.
+        2. Tạo partition scheme từ danh sách giao dịch.
+        3. Chạy algo 2 3 4 ra được partition scheme mới.
+        4. Từ partition scheme mới, tạo ra ánh xạ cho csdl.
     """
     def build_transaction_list(self, max_transactions: int | None = None) -> list[dict]:
         """Lấy các lần truy cập có đủ khóa chính từ log TPC-C mới nhất."""

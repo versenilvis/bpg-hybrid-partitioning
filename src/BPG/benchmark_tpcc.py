@@ -14,7 +14,7 @@ from prettytable import PrettyTable
 
 try:
     from .bpg import BregmanProximalGradient
-    from .build_matrix import build_matrix_with_transactions
+    from .create_matrix import build_matrix_with_transactions
     from ..min_term.parser import latest_log
     from ..newsql.partition_scheme import PartitionScheme
     from ..newsql.partitioning import FirstPartitioning
