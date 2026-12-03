@@ -1,27 +1,78 @@
-"""Dựng ma trận trọng số từ workload mới nhất và phân vùng các block bằng BPG."""
-import numpy as np
+"""
+Chạy BPG trên dữ liệu TPC-C mới nhất để tạo và lưu label_vector
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
 import time
 
-if __package__:
-    from .build_matrix import build_matrix
-    from .bpg import BregmanProximalGradient
-else:
-    from build_matrix import build_matrix
-    from bpg import BregmanProximalGradient
+import numpy as np
 
-def run_bpg()-> np.ndarray:
-    matrix = build_matrix()
-    bpg = BregmanProximalGradient(W=matrix, partitions_num=2, step_size=10000, iterations_num=100, seed=42).run()
-    return bpg
+if __name__ == "__main__" and not __package__:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    __package__ = "src.BPG"
+
+from .bpg import BregmanProximalGradient
+from .build_matrix import build_matrix_with_transactions
+from ..min_term.parser import latest_log
+
+
+def run_bpg(
+    log_path: Path | None = None,
+    site_num: int = 2,
+    step_size: float = 10000.0,
+    iterations_num: int = 100,
+    seed: int = 42,
+    save: bool = False,
+) -> np.ndarray:
+    """Dựng ma trận W từ workload mới nhất, chạy BPG và trả về label_vector"""
+    log = log_path if log_path is not None else latest_log()
+    W, _ = build_matrix_with_transactions(log)
+
+    label_vector = BregmanProximalGradient(
+        W=W,
+        partitions_num=site_num,
+        step_size=step_size,
+        iterations_num=iterations_num,
+        seed=seed,
+    ).run()
+
+    output_path = log.with_name("label_vector.json")
+    if save:
+        output_path.write_text(json.dumps(label_vector.tolist()), encoding="utf-8")
+
+    return label_vector
+
 
 if __name__ == "__main__":
-    start_time = time.perf_counter()
-    label_vector = run_bpg()
-    print(label_vector[:20]) # 20 datablock đầu tiên nằm ở đâu
-    end_time = time.perf_counter()
-    elapsed_time = end_time - start_time
-    print(f"Thời gian chạy: {elapsed_time:.6f} giây")
-    label_map = {1: "Máy Chương", 2: "Máy Hoàng"}
-    values, counts = np.unique(label_vector, return_counts=True)
-    result = {label_map.get(v.item(), v.item()): c.item() for v, c in zip(values, counts)}
-    print(result)
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--sites", type=int, default=2)
+    cli.add_argument("--step-size", type=float, default=10000.0)
+    cli.add_argument("--iterations", type=int, default=100)
+    cli.add_argument("--seed", type=int, default=42)
+    cli.add_argument("--log", type=Path, default=None)
+    args = cli.parse_args()
+
+    t0 = time.perf_counter()
+    log = args.log or latest_log()
+    out_path = log.with_name("label_vector.json")
+    labels = run_bpg(
+        log_path=log,
+        save=True,
+        site_num=args.sites,
+        step_size=args.step_size,
+        iterations_num=args.iterations,
+        seed=args.seed,
+    )
+    elapsed = time.perf_counter() - t0
+
+    counts = {f"Site {k}": v for k, v in sorted(Counter(labels.tolist()).items())}
+    print(f"label_vector[:20]: {labels[:20].tolist()}")
+    print(f"Phân bổ: {counts} (tổng {len(labels)} datablocks)")
+    print(f"Đã lưu vào {out_path} ({elapsed:.3f}s)")

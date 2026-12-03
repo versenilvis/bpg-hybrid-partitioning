@@ -42,6 +42,9 @@ docker-bench:
 docker-matrix:
     @docker compose run --rm --no-deps app python3 -B src/BPG/create_matrix.py
 
+docker-bpg:
+    @docker compose run --rm --no-deps app python3 -B src/BPG/run_bpg.py
+
 docker-heatgraph:
     @docker compose run --rm --no-deps app python3 -B src/newsql/heat_graph.py
 
@@ -49,6 +52,8 @@ docker-all: docker-tpcc docker-datablock docker-matrix docker-bench docker-heatg
 
 docker-test:
     @docker compose run --rm --no-deps app python3 -B test/full_test.py
+
+bench: docker-matrix docker-bench docker-heatgraph
 
 # day package len pypi
 publish: build
