@@ -55,7 +55,8 @@ PY
 
 case "$cmd" in
     load)
-        # tam ep ve site=1 (arch) luc nap 200k+ dong cho nhanh, xong tra ve mac dinh
+        # tam ep ve site=1 (arch) luc nap 200k+ dong cho nhanh, xong chup snapshot sach
+        docker exec crdb-site1 rm -rf /cockroach/cockroach-data/extern/tpcc_clean
         docker exec crdb-site1 cockroach sql --insecure --host="${local_ip}:26257" -e "
             DROP DATABASE IF EXISTS tpcc CASCADE;
             CREATE DATABASE tpcc;
@@ -63,6 +64,14 @@ case "$cmd" in
         "
         run_benchbase "--create=true --load=true" "src/result/crdb_load"
         docker exec crdb-site1 cockroach sql --insecure --host="${local_ip}:26257" -e "
+            BACKUP DATABASE tpcc INTO 'nodelocal://1/tpcc_clean';
+            ALTER DATABASE tpcc CONFIGURE ZONE USING num_replicas = 1, constraints = '[]';
+        "
+        ;;
+    restore)
+        docker exec crdb-site1 cockroach sql --insecure --host="${local_ip}:26257" -e "
+            DROP DATABASE IF EXISTS tpcc CASCADE;
+            RESTORE DATABASE tpcc FROM LATEST IN 'nodelocal://1/tpcc_clean';
             ALTER DATABASE tpcc CONFIGURE ZONE USING num_replicas = 1, constraints = '[]';
         "
         ;;
@@ -86,8 +95,44 @@ print(f"p95 Latency  : {lat.get('95th Percentile Latency (microseconds)', 0) / 1
 print(f"p99 Latency  : {lat.get('99th Percentile Latency (microseconds)', 0) / 1000:.2f} ms")
 PY
         ;;
+    compare)
+        # neu chua co snapshot sach thi nap 1 lan
+        if ! docker exec crdb-site1 test -d /cockroach/cockroach-data/extern/tpcc_clean; then
+            "$0" load
+        fi
+        for name in bpg algo5; do
+            "$0" restore
+            docker run --rm --network host \
+                -e CRDB_LOCAL_IP="$local_ip" -e TPCC_WAREHOUSES="$warehouses" \
+                -v "$repo_root/src:/app/src" "$app_image" \
+                python3 -B src/BPG/crdb_partition.py --algo "$name"
+            "$0" bench "$name"
+        done
+        docker run -i --rm --network none -v "$repo_root/src:/app/src" "$app_image" python3 -B - <<'PY'
+import json
+from pathlib import Path
+from prettytable import PrettyTable
+
+table = PrettyTable()
+table.field_names = ["Algo", "Throughput (req/s)", "Goodput (req/s)", "Avg (ms)", "p95 (ms)", "p99 (ms)"]
+for name in ("bpg", "algo5"):
+    files = sorted(Path(f"/app/src/result/crdb_{name}/results").glob("*.summary.json"))
+    data = json.loads(files[-1].read_text(encoding="utf-8"))
+    lat = data.get("Latency Distribution", {})
+    table.add_row([
+        name.upper(),
+        f"{data.get('Throughput (requests/second)', 0):.2f}",
+        f"{data.get('Goodput (requests/second)', 0):.2f}",
+        f"{lat.get('Average Latency (microseconds)', 0) / 1000:.2f}",
+        f"{lat.get('95th Percentile Latency (microseconds)', 0) / 1000:.2f}",
+        f"{lat.get('99th Percentile Latency (microseconds)', 0) / 1000:.2f}",
+    ])
+print("\n=== SO SANH BPG VS ALGO 5 TREN COCKROACHDB ===")
+print(table)
+PY
+        ;;
     *)
-        printf 'Usage: %s {load|bench [bpg|algo5]}\n' "$0" >&2
+        printf 'Usage: %s {load|restore|bench [bpg|algo5]|compare}\n' "$0" >&2
         exit 1
         ;;
 esac

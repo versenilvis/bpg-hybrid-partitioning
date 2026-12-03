@@ -69,6 +69,10 @@ crdb-reset:
 crdb-load:
     @./src/scripts/crdb_tpcc.sh load
 
+# khôi phục snapshot dữ liệu TPC-C sạch để bench công bằng trên cùng 1 tập dữ liệu
+crdb-restore:
+    @./src/scripts/crdb_tpcc.sh restore
+
 # algo="bpg" hoặc algo="algo5"
 # Ví dụ: just crdb-partition bpg
 # áp label_vector của BPG/Algo 5 thành PARTITION BY + CONFIGURE ZONE lên các bảng TPC-C
@@ -78,6 +82,10 @@ crdb-partition algo="bpg":
 # chạy BenchBase TPC-C đo Throughput (req/s) và Latency (avg, p95, p99)
 crdb-bench algo="bpg":
     @./src/scripts/crdb_tpcc.sh bench {{algo}}
+
+# chay 1 lenh so sanh truc tiep BPG vs Algo 5 tren cung snapshot sach
+crdb-compare:
+    @./src/scripts/crdb_tpcc.sh compare
 
 crdb-ranges:
     @docker exec crdb-site1 cockroach sql --insecure --host="$CRDB_LOCAL_IP:26257" -d tpcc -e "SELECT replica_localities, count(*) AS ranges FROM [SHOW RANGES FROM DATABASE tpcc] GROUP BY replica_localities ORDER BY replica_localities;" --format=table
