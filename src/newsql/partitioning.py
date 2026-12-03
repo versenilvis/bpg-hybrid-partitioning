@@ -547,6 +547,7 @@ class Partitioning(): # Algorithm 2
 
     def run(self, recursion_depth: int  = 20) -> PartitionScheme:
         current_scheme = self.partition_scheme
+        print(f"Đang sao chép heat graph (độ sâu đệ quy còn lại: {recursion_depth})...", flush=True)
         G = copy.deepcopy(current_scheme)
 
         if recursion_depth == 0:
@@ -558,6 +559,11 @@ class Partitioning(): # Algorithm 2
         avgWorkload = sum(loads) / len(self.partition_scheme.partitions)
 
         if (maxPartition > (1 + self.workload_factor) * avgWorkload) or (minPartition < (1 - self.workload_factor) * avgWorkload):
+            load_details = ", ".join(
+                f"phân vùng {pid} = {load} lượt"
+                for pid, load in zip(G.partitions, loads)
+            )
+            print(f"Đang cân bằng tải: {load_details}. Mỗi giao dịch tính 1 lượt cho mỗi block khác nhau được truy cập.", flush=True)
             G = PartitioningUnbalancedGraph(G, self.site_num, self.workload_factor).run()
 
         """
@@ -565,14 +571,18 @@ class Partitioning(): # Algorithm 2
         partition khác nhau trong Heat Graph.
         """
         loads = self.getLoads(G)
+        print("Đang tính tổng trọng số các cạnh giữa các phân vùng...", flush=True)
         criticalEdgesLoad = self.getCriticalEdgesLoad(G)
         if criticalEdgesLoad > self.distributed_percentage * sum(loads):
+            print(f"Đang tối ưu lát cắt (trọng số hiện tại: {criticalEdgesLoad})...", flush=True)
             G = PartitioningMinimumCutGraph(G, self.workload_factor).run() # algorithm 4
 
         if len(G.partitions) == 1:
             if self.use_bpg:
+                print(f"Đang chia thành {self.site_num} phân vùng bằng BPG...", flush=True)
                 G = bpg_partition(G, site_num=self.site_num)
             else:
+                print(f"Đang chia thành {self.site_num} phân vùng bằng FirstPartitioning...", flush=True)
                 G = FirstPartitioning(G, self.site_num).run()
 
         if G.partitions != self.partition_scheme.partitions or len(G.partitions) != self.site_num:

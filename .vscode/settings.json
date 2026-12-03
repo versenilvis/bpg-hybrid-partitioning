@@ -1,0 +1,7 @@
+{
+    "python.defaultInterpreterPath": "${env:LOCALAPPDATA}/Programs/Python/Python314/python.exe",
+    "code-runner.ignoreSelection": true,
+    "code-runner.executorMap": {
+        "python": "python -u"
+    }
+}
