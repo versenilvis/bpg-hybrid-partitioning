@@ -1,3 +1,5 @@
+set dotenv-load := true
+
 # chay pipeline mo phong chinh
 run:
     @python -B src/main.py
@@ -62,6 +64,23 @@ crdb-down:
 
 crdb-reset:
     @./src/scripts/crdb.sh reset
+
+# tạo lại database tpcc (num_replica = 1) và nạp dữ liệu TPCC
+crdb-load:
+    @./src/scripts/crdb_tpcc.sh load
+
+# algo="bpg" hoặc algo="algo5"
+# Ví dụ: just crdb-partition bpg
+# áp label_vector của BPG/Algo 5 thành PARTITION BY + CONFIGURE ZONE lên các bảng TPC-C
+crdb-partition algo="bpg":
+    @docker run --rm --network host -e CRDB_LOCAL_IP -e TPCC_WAREHOUSES -v "$(pwd)/src:/app/src" ddbm-app:latest python3 -B src/BPG/crdb_partition.py --algo {{algo}}
+
+# chạy BenchBase TPC-C đo Throughput (req/s) và Latency (avg, p95, p99)
+crdb-bench algo="bpg":
+    @./src/scripts/crdb_tpcc.sh bench {{algo}}
+
+crdb-ranges:
+    @docker exec crdb-site1 cockroach sql --insecure --host="$CRDB_LOCAL_IP:26257" -d tpcc -e "SELECT replica_localities, count(*) AS ranges FROM [SHOW RANGES FROM DATABASE tpcc] GROUP BY replica_localities ORDER BY replica_localities;" --format=table
 
 docker-test:
     @docker compose run --rm --no-deps app python3 -B test/full_test.py
