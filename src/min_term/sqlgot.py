@@ -67,7 +67,10 @@ def extract_terms(queries: list[str]) -> list[str]:
 
 
 def main() -> None:
-    from parser import parse_postgres_log
+    if __package__:
+        from .parser import parse_postgres_log
+    else:
+        from parser import parse_postgres_log
 
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("log_path", type=Path, nargs="?", help="Đường dẫn đến postgres.log")
