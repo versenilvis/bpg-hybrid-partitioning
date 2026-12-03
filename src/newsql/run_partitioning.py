@@ -125,6 +125,55 @@ class PartitioningPipeline:
         print(f"Đã chạy xong hybrid_partitioning: {len(result.partitions)} phân vùng.", flush=True)
         return result
 
+    def build_allocation_schema(self, result: PartitionScheme) -> dict[int, dict[str, list[dict]]]:
+        """
+        Nhóm các cột cần lưu theo site, bảng và khóa chính của dòng.
+        Cấu trúc đầu ra:
+            - site_id: ID của máy lưu trữ.
+            - table: Tên bảng gốc.
+            - tuple_id: Giá trị khóa chính của dòng (đơn hoặc kết hợp).
+            - attrs: Danh sách thuộc tính được lưu tại site.
+
+            VD:
+            {
+                "0": { # MÁY CỦA HOÀNG
+                    "warehouse": [
+                        {
+                            "tuple_id": 2, 
+                            "attrs": ["w_name", "w_ytd"]
+                        }
+                    ],
+                    "customer": [
+                        {
+                            "tuple_id": [2, 10, 735],
+                            "attrs": ["c_balance", "c_ytd_payment"]
+                        }
+                    ]
+                },
+                "1": { # MÁY CỦA CHƯƠNG
+                    "customer": [
+                        {
+                            "tuple_id": [2, 10, 735], 
+                            "attrs": ["c_first", "c_last"]
+                        }
+                    ]
+                }
+            }
+        Lưu ý: Một dòng có thể được phân mảnh dọc và lưu tại nhiều site.
+        """
+        allocation = {}
+        for site, vertices in sorted(result.partitions.items()):
+            tables = {}
+            for vertex in sorted(vertices):
+                node = result.heat_graph.nodes[vertex]
+                rows = tables.setdefault(node["table"], {})
+                rows.setdefault(node["tuple_id"], set()).update(node["attrs"])
+            allocation[site] = {
+                table: [{"tuple_id": key, "attrs": sorted(attrs)} for key, attrs in rows.items()]
+                for table, rows in tables.items()
+            }
+        return allocation
+
 
 if __name__ == "__main__":
     pipeline = PartitioningPipeline()
@@ -141,3 +190,5 @@ if __name__ == "__main__":
     for key, value in result.partitions.items():
         print(f"{key}: {sorted(value)[:10]}")
 
+    allocation = pipeline.build_allocation_schema(result)
+    print(json.dumps(allocation, indent=2, ensure_ascii=False))
