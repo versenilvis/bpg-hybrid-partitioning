@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-import json
 from pathlib import Path
 import time
 
@@ -15,13 +14,13 @@ from prettytable import PrettyTable
 
 try:
     from .bpg import BregmanProximalGradient
-    from .create_matrix import create_adjacency_matrix, extract_transactions
+    from .create_matrix import build_matrix_with_transactions
     from ..min_term.parser import latest_log
     from ..newsql.partition_scheme import PartitionScheme
     from ..newsql.partitioning import FirstPartitioning
 except ImportError:
     from bpg_partitioning.BPG.bpg import BregmanProximalGradient
-    from bpg_partitioning.BPG.create_matrix import create_adjacency_matrix, extract_transactions
+    from bpg_partitioning.BPG.create_matrix import build_matrix_with_transactions
     from bpg_partitioning.min_term.parser import latest_log
     from bpg_partitioning.newsql.partition_scheme import PartitionScheme
     from bpg_partitioning.newsql.partitioning import FirstPartitioning
@@ -30,12 +29,8 @@ except ImportError:
 def build_tpcc_graph(log_path: Path | None = None):
     """Dựng đồ thị nhiệt (heat_graph) và ma trận kề W từ kết quả TPC-C mới nhất"""
     log = log_path if log_path is not None else latest_log()
-    datablock = json.loads(log.with_name("datablock.json").read_text(encoding="utf-8"))
-    workload_data = json.loads(log.with_name("workload.json").read_text(encoding="utf-8"))
-
-    transactions = extract_transactions(log, workload_data)
-    num_blocks = len(datablock)
-    W = create_adjacency_matrix(num_blocks, transactions)
+    W, transactions = build_matrix_with_transactions(log)
+    num_blocks = W.shape[0]
 
     # tải của mỗi datablock tính bằng số lần xuất hiện trong các transaction
     node_loads: Counter[int] = Counter()

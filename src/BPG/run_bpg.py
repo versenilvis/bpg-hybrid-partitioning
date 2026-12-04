@@ -12,14 +12,15 @@ import time
 
 import numpy as np
 
-try:
-    from .bpg import BregmanProximalGradient
-    from .create_matrix import create_adjacency_matrix, extract_transactions
-    from ..min_term.parser import latest_log
-except ImportError:
-    from bpg_partitioning.BPG.bpg import BregmanProximalGradient
-    from bpg_partitioning.BPG.create_matrix import create_adjacency_matrix, extract_transactions
-    from bpg_partitioning.min_term.parser import latest_log
+if __name__ == "__main__" and not __package__:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    __package__ = "src.BPG"
+
+from .bpg import BregmanProximalGradient
+from .create_matrix import build_matrix_with_transactions
+from ..min_term.parser import latest_log
 
 
 def run_bpg(
@@ -28,15 +29,11 @@ def run_bpg(
     step_size: float = 100.0,
     iterations_num: int = 100,
     seed: int = 42,
-    save: bool = True,
-) -> tuple[np.ndarray, Path]:
+    save: bool = False,
+) -> np.ndarray:
     """Dựng ma trận W từ workload mới nhất, chạy BPG và trả về label_vector"""
     log = log_path if log_path is not None else latest_log()
-    datablock = json.loads(log.with_name("datablock.json").read_text(encoding="utf-8"))
-    workload_data = json.loads(log.with_name("workload.json").read_text(encoding="utf-8"))
-
-    transactions = extract_transactions(log, workload_data)
-    W = create_adjacency_matrix(len(datablock), transactions)
+    W, _ = build_matrix_with_transactions(log)
 
     label_vector = BregmanProximalGradient(
         W=W,
@@ -50,7 +47,7 @@ def run_bpg(
     if save:
         output_path.write_text(json.dumps(label_vector.tolist()), encoding="utf-8")
 
-    return label_vector, output_path
+    return label_vector
 
 
 if __name__ == "__main__":
@@ -63,8 +60,11 @@ if __name__ == "__main__":
     args = cli.parse_args()
 
     t0 = time.perf_counter()
-    labels, out_path = run_bpg(
-        log_path=args.log,
+    log = args.log or latest_log()
+    out_path = log.with_name("label_vector.json")
+    labels = run_bpg(
+        log_path=log,
+        save=True,
         site_num=args.sites,
         step_size=args.step_size,
         iterations_num=args.iterations,

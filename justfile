@@ -48,7 +48,7 @@ docker-bpg:
     @docker compose run --rm --no-deps app python3 -B src/BPG/run_bpg.py
 
 docker-heatgraph:
-    @docker compose run --rm --no-deps app python3 -B src/newsql/heat_graph.py
+    @docker compose run --rm --no-deps app python3 -B src/newsql/run_partitioning.py
 
 docker-all: docker-tpcc docker-datablock docker-matrix docker-bench docker-heatgraph
 
@@ -91,7 +91,7 @@ crdb-ranges:
     @docker exec crdb-site1 cockroach sql --insecure --host="$CRDB_LOCAL_IP:26257" -d tpcc -e "SELECT replica_localities, count(*) AS ranges FROM [SHOW RANGES FROM DATABASE tpcc] GROUP BY replica_localities ORDER BY replica_localities;" --format=table
 
 docker-test:
-    @docker compose run --rm --no-deps app python3 -B test/full_test.py
+    @docker compose run --rm --no-deps app python -B test/full_test.py
 
 bench: docker-matrix docker-bench docker-heatgraph
 

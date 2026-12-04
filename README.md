@@ -27,8 +27,8 @@ bpg-partitioning
 ```python
 import bpg_partitioning as bp
 
-# tạo dữ liệu giả lập và đồ thị nhiệt
-creator = bp.CreatePartitionScheme(num_records=5, seed=42)
+# transactions là nhật ký giao dịch đã đọc từ dữ liệu thật
+creator = bp.CreatePartitionScheme(transactions)
 scheme = creator.run()
 
 # phân mảnh khởi tạo bằng bpg
@@ -57,12 +57,12 @@ Cấu trúc dữ liệu trung tâm lưu trữ trạng thái phân mảnh của h
 * `heat_graph` (`nx.Graph`): Đồ thị nhiệt với mỗi đỉnh là một projection thuộc tính (`tuple_id: int`, `table: str`, `attrs: list[str]`, `weight: float`) và mỗi cạnh mang trọng số `weight: float` (`0.0` cho các mảnh cùng một tuple, `> 0.0` cho tần suất đồng truy cập trong giao dịch)
 * `partitions` (`dict[int, set[int]]`): Từ điển ánh xạ từ mã máy chủ (`site_id`) sang tập hợp các mã đỉnh (`set[int]`) được đặt tại máy chủ đó
 
-#### `CreatePartitionScheme(num_records: int = 5, seed: int = 42)`
-Bộ sinh dữ liệu khách hàng, giao dịch giả lập và đồ thị nhiệt:
-* `generate_mock_data() -> list[dict]`: Trả về danh sách các bản ghi khách hàng gồm `id`, `name`, `email`, `phone`, `city`, `balance`
-* `generate_mock_transactions(num_transactions: int = 10) -> list[dict]`: Trả về danh sách giao dịch dạng `{'tx_id': int, 'ops': list[{'tuple_id': int, 'attrs': list[str]}]}`
+#### `CreatePartitionScheme(transactions: list[dict])`
+
+Mỗi giao dịch chứa danh sách `ops`. Mỗi thao tác ghi mã bản ghi (`tuple_id`) và các cột được truy cập (`attrs`), ví dụ `{"ops": [{"tuple_id": 12, "attrs": ["balance"]}]}`.
+
 * `build_heat_graph() -> nx.Graph`: Xây dựng và trả về đối tượng đồ thị nhiệt `nx.Graph` từ danh sách giao dịch
-* `run() -> PartitionScheme`: Thực thi toàn bộ quy trình sinh dữ liệu và trả về `PartitionScheme` ban đầu với mọi đỉnh nằm chung tại phân vùng `0` (`{0: set(nodes)}`)
+* `run() -> PartitionScheme`: Dựng đồ thị nhiệt từ nhật ký giao dịch và trả về `PartitionScheme` ban đầu với mọi đỉnh nằm chung tại phân vùng `0` (`{0: set(nodes)}`)
 
 ---
 

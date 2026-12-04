@@ -83,6 +83,7 @@ class BregmanProximalGradient(): # BPG
         self.iterations_num = iterations_num
         self.seed = seed
         self.X: np.ndarray | None = None
+
     
     def run(self) -> np.ndarray:
         rng = np.random.default_rng() if self.seed is None else np.random.default_rng(self.seed)

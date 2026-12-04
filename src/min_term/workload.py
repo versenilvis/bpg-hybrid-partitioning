@@ -10,10 +10,10 @@ import subprocess
 
 from sqlglot import exp, parse
 
-try:
+if __package__:
     from .parser import read_executions
     from .sqlgot import _parse_query
-except ImportError:
+else:
     from parser import read_executions
     from sqlgot import _parse_query
 
