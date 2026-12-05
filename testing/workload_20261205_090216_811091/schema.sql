@@ -1,1 +1,0 @@
-ALTER TABLE public.item ADD CONSTRAINT item_pkey PRIMARY KEY (i_id);
