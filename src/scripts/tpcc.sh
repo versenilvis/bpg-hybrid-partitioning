@@ -89,12 +89,12 @@ if [[ "$mode" == "remote" ]]; then
     pg_host="$PGHOST"
     pg_password="${PGPASSWORD:-benchbase_tpcc_pass}"
 else
-    pg_password="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+    pg_password="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
 fi
 printf '%s\n' "$pg_password" > "$db_dir/postgres.password"
 
 cd -- "$bench_dir"
-python - "$db_dir" "$pg_host" "$pg_port" "$pg_user" "$pg_password" "$pg_db" "$warehouses" "$terminals" "$duration" "$rate" <<'PY'
+python3 - "$db_dir" "$pg_host" "$pg_port" "$pg_user" "$pg_password" "$pg_db" "$warehouses" "$terminals" "$duration" "$rate" <<'PY'
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -174,6 +174,6 @@ chmod -R a+rX "$output_dir"
 printf 'PostgreSQL log: %s/postgres.log\nBenchmark results: %s/results\n' "$output_dir" "$output_dir"
 
 if [[ "${TPCC_LOG_SQL:-1}" == 1 ]]; then
-    python "$src_dir/min_term/workload.py" "$output_dir/postgres.log" "${psql[@]}"
+    python3 "$src_dir/min_term/workload.py" "$output_dir/postgres.log" "${psql[@]}"
     chmod -R a+rX "$output_dir"
 fi

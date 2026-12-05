@@ -20,7 +20,7 @@ try:
     from ..newsql.partitioning import FirstPartitioning
 except ImportError:
     from bpg_partitioning.BPG.bpg import BregmanProximalGradient
-    from bpg_partitioning.BPG.build_matrix import build_matrix_with_transactions
+    from bpg_partitioning.BPG.create_matrix import build_matrix_with_transactions
     from bpg_partitioning.min_term.parser import latest_log
     from bpg_partitioning.newsql.partition_scheme import PartitionScheme
     from bpg_partitioning.newsql.partitioning import FirstPartitioning

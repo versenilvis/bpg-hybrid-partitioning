@@ -96,7 +96,6 @@ class BregmanProximalGradient(): # BPG
 
         d = self.W @ np.ones(N)
         for t in range(self.iterations_num):
-            print(f"Vòng lặp thứ {t + 1}/{self.iterations_num}")
             G = np.empty_like(X)
             WX = self.W @ X
 

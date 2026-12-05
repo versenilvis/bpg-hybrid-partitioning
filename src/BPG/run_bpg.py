@@ -26,7 +26,7 @@ from ..min_term.parser import latest_log
 def run_bpg(
     log_path: Path | None = None,
     site_num: int = 2,
-    step_size: float = 10000.0,
+    step_size: float = 100.0,
     iterations_num: int = 100,
     seed: int = 42,
     save: bool = False,
@@ -53,7 +53,7 @@ def run_bpg(
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--sites", type=int, default=2)
-    cli.add_argument("--step-size", type=float, default=10000.0)
+    cli.add_argument("--step-size", type=float, default=100.0)
     cli.add_argument("--iterations", type=int, default=100)
     cli.add_argument("--seed", type=int, default=42)
     cli.add_argument("--log", type=Path, default=None)
