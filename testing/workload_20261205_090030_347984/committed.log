@@ -1,0 +1,56 @@
+2026-12-05 09:00:31 [1] LOG: statement: BEGIN
+2026-12-05 09:00:31 [1] LOG: statement: INSERT INTO item (i_id,i_name,i_price,i_data,i_im_id) VALUES (100001,'lab-1-100001',10,'gateway-1',1)
+2026-12-05 09:00:31 [1] LOG: statement: COMMIT
+2026-12-05 09:00:31 [1] LOG: statement: BEGIN
+2026-12-05 09:00:31 [1] LOG: statement: INSERT INTO item (i_id,i_name,i_price,i_data,i_im_id) VALUES (100002,'lab-1-100002',11,'gateway-1',1)
+2026-12-05 09:00:31 [1] LOG: statement: COMMIT
+2026-12-05 09:00:32 [1] LOG: statement: BEGIN
+2026-12-05 09:00:32 [1] LOG: statement: INSERT INTO item (i_id,i_name,i_price,i_data,i_im_id) VALUES (100003,'lab-1-100003',12,'gateway-1',1)
+2026-12-05 09:00:32 [1] LOG: statement: COMMIT
+2026-12-05 09:00:32 [1] LOG: statement: BEGIN
+2026-12-05 09:00:32 [1] LOG: statement: INSERT INTO item (i_id,i_name,i_price,i_data,i_im_id) VALUES (100004,'lab-1-100004',13,'gateway-1',1)
+2026-12-05 09:00:32 [1] LOG: statement: COMMIT
+2026-12-05 09:00:33 [1] LOG: statement: BEGIN
+2026-12-05 09:00:33 [1] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100001
+2026-12-05 09:00:33 [1] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100002
+2026-12-05 09:00:33 [1] LOG: statement: COMMIT
+2026-12-05 09:00:33 [1] LOG: statement: BEGIN
+2026-12-05 09:00:33 [1] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100002
+2026-12-05 09:00:33 [1] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100003
+2026-12-05 09:00:33 [1] LOG: statement: COMMIT
+2026-12-05 09:00:34 [1] LOG: statement: BEGIN
+2026-12-05 09:00:34 [1] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100003
+2026-12-05 09:00:34 [1] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100004
+2026-12-05 09:00:34 [1] LOG: statement: COMMIT
+2026-12-05 09:00:34 [1] LOG: statement: BEGIN
+2026-12-05 09:00:34 [1] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100004
+2026-12-05 09:00:34 [1] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100001
+2026-12-05 09:00:34 [1] LOG: statement: COMMIT
+2026-12-05 09:00:35 [2] LOG: statement: BEGIN
+2026-12-05 09:00:35 [2] LOG: statement: INSERT INTO item (i_id,i_name,i_price,i_data,i_im_id) VALUES (100005,'lab-2-100005',10,'gateway-2',1)
+2026-12-05 09:00:35 [2] LOG: statement: COMMIT
+2026-12-05 09:00:35 [2] LOG: statement: BEGIN
+2026-12-05 09:00:35 [2] LOG: statement: INSERT INTO item (i_id,i_name,i_price,i_data,i_im_id) VALUES (100006,'lab-2-100006',11,'gateway-2',1)
+2026-12-05 09:00:35 [2] LOG: statement: COMMIT
+2026-12-05 09:00:36 [2] LOG: statement: BEGIN
+2026-12-05 09:00:36 [2] LOG: statement: INSERT INTO item (i_id,i_name,i_price,i_data,i_im_id) VALUES (100007,'lab-2-100007',12,'gateway-2',1)
+2026-12-05 09:00:36 [2] LOG: statement: COMMIT
+2026-12-05 09:00:36 [2] LOG: statement: BEGIN
+2026-12-05 09:00:36 [2] LOG: statement: INSERT INTO item (i_id,i_name,i_price,i_data,i_im_id) VALUES (100008,'lab-2-100008',13,'gateway-2',1)
+2026-12-05 09:00:36 [2] LOG: statement: COMMIT
+2026-12-05 09:00:37 [2] LOG: statement: BEGIN
+2026-12-05 09:00:37 [2] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100005
+2026-12-05 09:00:37 [2] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100006
+2026-12-05 09:00:37 [2] LOG: statement: COMMIT
+2026-12-05 09:00:38 [2] LOG: statement: BEGIN
+2026-12-05 09:00:38 [2] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100006
+2026-12-05 09:00:38 [2] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100007
+2026-12-05 09:00:38 [2] LOG: statement: COMMIT
+2026-12-05 09:00:38 [2] LOG: statement: BEGIN
+2026-12-05 09:00:38 [2] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100007
+2026-12-05 09:00:38 [2] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100008
+2026-12-05 09:00:38 [2] LOG: statement: COMMIT
+2026-12-05 09:00:39 [2] LOG: statement: BEGIN
+2026-12-05 09:00:39 [2] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100008
+2026-12-05 09:00:39 [2] LOG: statement: SELECT i_name,i_price FROM item WHERE i_id = 100005
+2026-12-05 09:00:39 [2] LOG: statement: COMMIT

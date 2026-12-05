@@ -1,4 +1,6 @@
 import re
+import argparse
+from contextlib import closing
 from functools import lru_cache
 import json
 from sqlglot import exp
@@ -26,11 +28,11 @@ class PartitioningPipeline:
         3. Chạy algo 2 3 4 ra được partition scheme mới.
         4. Từ partition scheme mới, tạo ra ánh xạ cho csdl.
     """
-    def build_transaction_list(self, max_transactions: int | None = None) -> list[dict]:
+    def build_transaction_list(self, max_transactions: int | None = None, *, log_path=None) -> list[dict]:
         """Lấy các lần truy cập có đủ khóa chính từ log TPC-C mới nhất."""
         if max_transactions is not None and max_transactions < 1:
             raise ValueError("max_transactions phải là số nguyên dương")
-        log = latest_log()
+        log = log_path if log_path is not None else latest_log()
         schema = tpcc_schema()
         ddl = log.with_name("schema.sql").read_text(encoding="utf-8")
         primary_keys = {
@@ -177,8 +179,102 @@ class PartitioningPipeline:
             }
         return allocation
 
+    def data_migration(self, allocation_schema: dict[int, dict[str, list[dict]]], *, dsn: str):
+        """Thực sự phân mảnh dữ liệu giữa hai máy. Phân bổ lại dữ liệu có trong heatgraph."""
+        import psycopg2
+        from psycopg2 import sql
+
+        if set(allocation_schema) != {0, 1}:
+            raise ValueError("Cần allocation đầy đủ cho site 0 và 1 (site rỗng dùng {}).")
+        with closing(psycopg2.connect(dsn)) as connection, connection.cursor() as cur:
+            # CockroachDB applies schema and placement changes before the data transaction.
+            connection.autocommit = True
+            cur.execute("CREATE SCHEMA IF NOT EXISTS hybrid_fragments")
+            targets = {}
+            for site in (0, 1):
+                target = sql.Identifier("hybrid_fragments", f"site_{site + 1}")
+                targets[site] = target
+                cur.execute(sql.SQL("""
+                    CREATE TABLE IF NOT EXISTS {} (
+                        source_table STRING, tuple_key STRING, attrs JSONB NOT NULL,
+                        PRIMARY KEY (source_table, tuple_key)
+                    )
+                """).format(target))
+                cur.execute(sql.SQL("ALTER TABLE {} CONFIGURE ZONE USING "
+                                    "num_replicas = 1, constraints = %s").format(target),
+                            (f"[+site={site + 1}]",))
+
+            connection.autocommit = False
+            counts = {0: 0, 1: 0}
+            missing = []
+            assigned = {
+                (site, table, json.dumps(row["tuple_id"] if isinstance(row["tuple_id"], (tuple, list))
+                                         else [row["tuple_id"]])): set(row["attrs"])
+                for site, tables in allocation_schema.items()
+                for table, rows in tables.items() for row in rows
+            }
+            with connection:
+                for site, tables in sorted(allocation_schema.items()):
+                    target = targets[site]
+                    for table, rows in tables.items():
+                        cur.execute("""
+                            SELECT k.column_name
+                            FROM information_schema.table_constraints AS t
+                            JOIN information_schema.key_column_usage AS k
+                              USING (constraint_catalog, constraint_schema, constraint_name,
+                                     table_catalog, table_schema, table_name)
+                            WHERE t.table_schema = 'public' AND t.table_name = %s
+                              AND t.constraint_type = 'PRIMARY KEY'
+                            ORDER BY k.ordinal_position
+                        """, (table,))
+                        keys = [name for name, in cur.fetchall()]
+                        if not keys:
+                            raise ValueError(f"Thiếu khóa chính cho bảng {table}")
+                        predicate = sql.SQL(" AND ").join(
+                            sql.SQL("{} = %s").format(sql.Identifier(key)) for key in keys)
+                        for row in rows:
+                            values = row["tuple_id"]
+                            if not isinstance(values, (list, tuple)):
+                                values = [values]
+                            if len(values) != len(keys):
+                                raise ValueError(f"Sai số cột khóa của {table}: {values}")
+                            attrs = row["attrs"]
+                            fields = sql.SQL(", ").join(
+                                sql.SQL("{}, {}").format(sql.Literal(attr), sql.Identifier(attr))
+                                for attr in attrs)
+                            cur.execute(sql.SQL("""
+                                INSERT INTO {} AS dest (source_table, tuple_key, attrs)
+                                SELECT %s, %s, jsonb_build_object({}) FROM {} WHERE {}
+                                ON CONFLICT (source_table, tuple_key) DO UPDATE
+                                SET attrs = dest.attrs || excluded.attrs
+                            """).format(target, fields, sql.Identifier("public", table), predicate),
+                                        (table, json.dumps(values), *values))
+                            if cur.rowcount != 1:
+                                missing.append({"site": site, "table": table, "tuple_id": values})
+                            else:
+                                counts[site] += 1
+                                key = json.dumps(values)
+                                other = targets[1 - site]
+                                remove = set(attrs) - assigned.get((1 - site, table, key), set())
+                                for attr in sorted(remove):
+                                    cur.execute(sql.SQL("""
+                                        UPDATE {} SET attrs = attrs - %s::STRING
+                                        WHERE source_table = %s AND tuple_key = %s AND attrs ? %s
+                                    """).format(other), (attr, table, key, attr))
+                                if remove:
+                                    cur.execute(sql.SQL("""
+                                        DELETE FROM {} WHERE source_table = %s AND tuple_key = %s
+                                        AND attrs = '{{}}'::JSONB
+                                    """).format(other), (table, key))
+            return {"fragments": counts, "missing_source_rows": missing}
+        
+
+
 
 if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--migrate-dsn", help="CockroachDB DSN to apply the allocation to")
+    args = cli.parse_args()
     pipeline = PartitioningPipeline()
     transactions = pipeline.build_transaction_list(max_transactions=3)
     print(f"Transactions:\n{json.dumps(transactions[:1], indent=2)}")
@@ -192,6 +288,9 @@ if __name__ == "__main__":
     print(f"Partition scheme: ")
     for key, value in result.partitions.items():
         print(f"{key}: {sorted(value)[:10]}")
+    
 
     allocation = pipeline.build_allocation_schema(result)
     print(json.dumps(allocation, indent=2, ensure_ascii=False))
+    if args.migrate_dsn:
+        print(pipeline.data_migration(allocation, dsn=args.migrate_dsn))

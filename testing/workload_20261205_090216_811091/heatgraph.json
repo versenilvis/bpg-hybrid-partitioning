@@ -1,0 +1,4106 @@
+{
+  "nodes": [
+    [
+      1,
+      {
+        "table": "item",
+        "tuple_id": 100009,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      2,
+      {
+        "table": "item",
+        "tuple_id": 100009,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      3,
+      {
+        "table": "item",
+        "tuple_id": 100010,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      4,
+      {
+        "table": "item",
+        "tuple_id": 100010,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      5,
+      {
+        "table": "item",
+        "tuple_id": 100011,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      6,
+      {
+        "table": "item",
+        "tuple_id": 100011,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      7,
+      {
+        "table": "item",
+        "tuple_id": 100012,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      8,
+      {
+        "table": "item",
+        "tuple_id": 100012,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      9,
+      {
+        "table": "item",
+        "tuple_id": 100013,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      10,
+      {
+        "table": "item",
+        "tuple_id": 100013,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      11,
+      {
+        "table": "item",
+        "tuple_id": 100014,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      12,
+      {
+        "table": "item",
+        "tuple_id": 100014,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      13,
+      {
+        "table": "item",
+        "tuple_id": 100015,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      14,
+      {
+        "table": "item",
+        "tuple_id": 100015,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      15,
+      {
+        "table": "item",
+        "tuple_id": 100016,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      16,
+      {
+        "table": "item",
+        "tuple_id": 100016,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      17,
+      {
+        "table": "item",
+        "tuple_id": 100017,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      18,
+      {
+        "table": "item",
+        "tuple_id": 100017,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      19,
+      {
+        "table": "item",
+        "tuple_id": 100018,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      20,
+      {
+        "table": "item",
+        "tuple_id": 100018,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      21,
+      {
+        "table": "item",
+        "tuple_id": 100019,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      22,
+      {
+        "table": "item",
+        "tuple_id": 100019,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      23,
+      {
+        "table": "item",
+        "tuple_id": 100020,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      24,
+      {
+        "table": "item",
+        "tuple_id": 100020,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      25,
+      {
+        "table": "item",
+        "tuple_id": 100021,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      26,
+      {
+        "table": "item",
+        "tuple_id": 100021,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      27,
+      {
+        "table": "item",
+        "tuple_id": 100022,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      28,
+      {
+        "table": "item",
+        "tuple_id": 100022,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      29,
+      {
+        "table": "item",
+        "tuple_id": 100023,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      30,
+      {
+        "table": "item",
+        "tuple_id": 100023,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      31,
+      {
+        "table": "item",
+        "tuple_id": 100024,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      32,
+      {
+        "table": "item",
+        "tuple_id": 100024,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      33,
+      {
+        "table": "item",
+        "tuple_id": 100025,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      34,
+      {
+        "table": "item",
+        "tuple_id": 100025,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      35,
+      {
+        "table": "item",
+        "tuple_id": 100026,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      36,
+      {
+        "table": "item",
+        "tuple_id": 100026,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      37,
+      {
+        "table": "item",
+        "tuple_id": 100027,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      38,
+      {
+        "table": "item",
+        "tuple_id": 100027,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      39,
+      {
+        "table": "item",
+        "tuple_id": 100028,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      40,
+      {
+        "table": "item",
+        "tuple_id": 100028,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      41,
+      {
+        "table": "item",
+        "tuple_id": 100029,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      42,
+      {
+        "table": "item",
+        "tuple_id": 100029,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      43,
+      {
+        "table": "item",
+        "tuple_id": 100030,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      44,
+      {
+        "table": "item",
+        "tuple_id": 100030,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      45,
+      {
+        "table": "item",
+        "tuple_id": 100031,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      46,
+      {
+        "table": "item",
+        "tuple_id": 100031,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      47,
+      {
+        "table": "item",
+        "tuple_id": 100032,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      48,
+      {
+        "table": "item",
+        "tuple_id": 100032,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      49,
+      {
+        "table": "item",
+        "tuple_id": 100033,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      50,
+      {
+        "table": "item",
+        "tuple_id": 100033,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      51,
+      {
+        "table": "item",
+        "tuple_id": 100034,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      52,
+      {
+        "table": "item",
+        "tuple_id": 100034,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      53,
+      {
+        "table": "item",
+        "tuple_id": 100035,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      54,
+      {
+        "table": "item",
+        "tuple_id": 100035,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      55,
+      {
+        "table": "item",
+        "tuple_id": 100036,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      56,
+      {
+        "table": "item",
+        "tuple_id": 100036,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      57,
+      {
+        "table": "item",
+        "tuple_id": 100037,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      58,
+      {
+        "table": "item",
+        "tuple_id": 100037,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      59,
+      {
+        "table": "item",
+        "tuple_id": 100038,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      60,
+      {
+        "table": "item",
+        "tuple_id": 100038,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      61,
+      {
+        "table": "item",
+        "tuple_id": 100039,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      62,
+      {
+        "table": "item",
+        "tuple_id": 100039,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      63,
+      {
+        "table": "item",
+        "tuple_id": 100040,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      64,
+      {
+        "table": "item",
+        "tuple_id": 100040,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      65,
+      {
+        "table": "item",
+        "tuple_id": 100041,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      66,
+      {
+        "table": "item",
+        "tuple_id": 100041,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      67,
+      {
+        "table": "item",
+        "tuple_id": 100042,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      68,
+      {
+        "table": "item",
+        "tuple_id": 100042,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      69,
+      {
+        "table": "item",
+        "tuple_id": 100043,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      70,
+      {
+        "table": "item",
+        "tuple_id": 100043,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      71,
+      {
+        "table": "item",
+        "tuple_id": 100044,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      72,
+      {
+        "table": "item",
+        "tuple_id": 100044,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      73,
+      {
+        "table": "item",
+        "tuple_id": 100045,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      74,
+      {
+        "table": "item",
+        "tuple_id": 100045,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      75,
+      {
+        "table": "item",
+        "tuple_id": 100046,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      76,
+      {
+        "table": "item",
+        "tuple_id": 100046,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      77,
+      {
+        "table": "item",
+        "tuple_id": 100047,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      78,
+      {
+        "table": "item",
+        "tuple_id": 100047,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      79,
+      {
+        "table": "item",
+        "tuple_id": 100048,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      80,
+      {
+        "table": "item",
+        "tuple_id": 100048,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      81,
+      {
+        "table": "item",
+        "tuple_id": 100049,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      82,
+      {
+        "table": "item",
+        "tuple_id": 100049,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      83,
+      {
+        "table": "item",
+        "tuple_id": 100050,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      84,
+      {
+        "table": "item",
+        "tuple_id": 100050,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      85,
+      {
+        "table": "item",
+        "tuple_id": 100051,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      86,
+      {
+        "table": "item",
+        "tuple_id": 100051,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      87,
+      {
+        "table": "item",
+        "tuple_id": 100052,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      88,
+      {
+        "table": "item",
+        "tuple_id": 100052,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      89,
+      {
+        "table": "item",
+        "tuple_id": 100053,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      90,
+      {
+        "table": "item",
+        "tuple_id": 100053,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      91,
+      {
+        "table": "item",
+        "tuple_id": 100054,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      92,
+      {
+        "table": "item",
+        "tuple_id": 100054,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      93,
+      {
+        "table": "item",
+        "tuple_id": 100055,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      94,
+      {
+        "table": "item",
+        "tuple_id": 100055,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      95,
+      {
+        "table": "item",
+        "tuple_id": 100056,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      96,
+      {
+        "table": "item",
+        "tuple_id": 100056,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      97,
+      {
+        "table": "item",
+        "tuple_id": 100057,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      98,
+      {
+        "table": "item",
+        "tuple_id": 100057,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      99,
+      {
+        "table": "item",
+        "tuple_id": 100058,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      100,
+      {
+        "table": "item",
+        "tuple_id": 100058,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      101,
+      {
+        "table": "item",
+        "tuple_id": 100059,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      102,
+      {
+        "table": "item",
+        "tuple_id": 100059,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      103,
+      {
+        "table": "item",
+        "tuple_id": 100060,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      104,
+      {
+        "table": "item",
+        "tuple_id": 100060,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      105,
+      {
+        "table": "item",
+        "tuple_id": 100061,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      106,
+      {
+        "table": "item",
+        "tuple_id": 100061,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      107,
+      {
+        "table": "item",
+        "tuple_id": 100062,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      108,
+      {
+        "table": "item",
+        "tuple_id": 100062,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      109,
+      {
+        "table": "item",
+        "tuple_id": 100063,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      110,
+      {
+        "table": "item",
+        "tuple_id": 100063,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      111,
+      {
+        "table": "item",
+        "tuple_id": 100064,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      112,
+      {
+        "table": "item",
+        "tuple_id": 100064,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      113,
+      {
+        "table": "item",
+        "tuple_id": 100065,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      114,
+      {
+        "table": "item",
+        "tuple_id": 100065,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      115,
+      {
+        "table": "item",
+        "tuple_id": 100066,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      116,
+      {
+        "table": "item",
+        "tuple_id": 100066,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      117,
+      {
+        "table": "item",
+        "tuple_id": 100067,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      118,
+      {
+        "table": "item",
+        "tuple_id": 100067,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      119,
+      {
+        "table": "item",
+        "tuple_id": 100068,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      120,
+      {
+        "table": "item",
+        "tuple_id": 100068,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      121,
+      {
+        "table": "item",
+        "tuple_id": 100069,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      122,
+      {
+        "table": "item",
+        "tuple_id": 100069,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      123,
+      {
+        "table": "item",
+        "tuple_id": 100070,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      124,
+      {
+        "table": "item",
+        "tuple_id": 100070,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      125,
+      {
+        "table": "item",
+        "tuple_id": 100071,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      126,
+      {
+        "table": "item",
+        "tuple_id": 100071,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      127,
+      {
+        "table": "item",
+        "tuple_id": 100072,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      128,
+      {
+        "table": "item",
+        "tuple_id": 100072,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      129,
+      {
+        "table": "item",
+        "tuple_id": 100073,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      130,
+      {
+        "table": "item",
+        "tuple_id": 100073,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      131,
+      {
+        "table": "item",
+        "tuple_id": 100074,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      132,
+      {
+        "table": "item",
+        "tuple_id": 100074,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      133,
+      {
+        "table": "item",
+        "tuple_id": 100075,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      134,
+      {
+        "table": "item",
+        "tuple_id": 100075,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      135,
+      {
+        "table": "item",
+        "tuple_id": 100076,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      136,
+      {
+        "table": "item",
+        "tuple_id": 100076,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      137,
+      {
+        "table": "item",
+        "tuple_id": 100077,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      138,
+      {
+        "table": "item",
+        "tuple_id": 100077,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      139,
+      {
+        "table": "item",
+        "tuple_id": 100078,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      140,
+      {
+        "table": "item",
+        "tuple_id": 100078,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      141,
+      {
+        "table": "item",
+        "tuple_id": 100079,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      142,
+      {
+        "table": "item",
+        "tuple_id": 100079,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      143,
+      {
+        "table": "item",
+        "tuple_id": 100080,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      144,
+      {
+        "table": "item",
+        "tuple_id": 100080,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      145,
+      {
+        "table": "item",
+        "tuple_id": 100081,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      146,
+      {
+        "table": "item",
+        "tuple_id": 100081,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      147,
+      {
+        "table": "item",
+        "tuple_id": 100082,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      148,
+      {
+        "table": "item",
+        "tuple_id": 100082,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      149,
+      {
+        "table": "item",
+        "tuple_id": 100083,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      150,
+      {
+        "table": "item",
+        "tuple_id": 100083,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      151,
+      {
+        "table": "item",
+        "tuple_id": 100084,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      152,
+      {
+        "table": "item",
+        "tuple_id": 100084,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      153,
+      {
+        "table": "item",
+        "tuple_id": 100085,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      154,
+      {
+        "table": "item",
+        "tuple_id": 100085,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      155,
+      {
+        "table": "item",
+        "tuple_id": 100086,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      156,
+      {
+        "table": "item",
+        "tuple_id": 100086,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      157,
+      {
+        "table": "item",
+        "tuple_id": 100087,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      158,
+      {
+        "table": "item",
+        "tuple_id": 100087,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      159,
+      {
+        "table": "item",
+        "tuple_id": 100088,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      160,
+      {
+        "table": "item",
+        "tuple_id": 100088,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      161,
+      {
+        "table": "item",
+        "tuple_id": 100089,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      162,
+      {
+        "table": "item",
+        "tuple_id": 100089,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      163,
+      {
+        "table": "item",
+        "tuple_id": 100090,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      164,
+      {
+        "table": "item",
+        "tuple_id": 100090,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      165,
+      {
+        "table": "item",
+        "tuple_id": 100091,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      166,
+      {
+        "table": "item",
+        "tuple_id": 100091,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      167,
+      {
+        "table": "item",
+        "tuple_id": 100092,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      168,
+      {
+        "table": "item",
+        "tuple_id": 100092,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      169,
+      {
+        "table": "item",
+        "tuple_id": 100093,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      170,
+      {
+        "table": "item",
+        "tuple_id": 100093,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      171,
+      {
+        "table": "item",
+        "tuple_id": 100094,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      172,
+      {
+        "table": "item",
+        "tuple_id": 100094,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      173,
+      {
+        "table": "item",
+        "tuple_id": 100095,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      174,
+      {
+        "table": "item",
+        "tuple_id": 100095,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      175,
+      {
+        "table": "item",
+        "tuple_id": 100096,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      176,
+      {
+        "table": "item",
+        "tuple_id": 100096,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      177,
+      {
+        "table": "item",
+        "tuple_id": 100097,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      178,
+      {
+        "table": "item",
+        "tuple_id": 100097,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      179,
+      {
+        "table": "item",
+        "tuple_id": 100098,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      180,
+      {
+        "table": "item",
+        "tuple_id": 100098,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      181,
+      {
+        "table": "item",
+        "tuple_id": 100099,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      182,
+      {
+        "table": "item",
+        "tuple_id": 100099,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      183,
+      {
+        "table": "item",
+        "tuple_id": 100100,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      184,
+      {
+        "table": "item",
+        "tuple_id": 100100,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      185,
+      {
+        "table": "item",
+        "tuple_id": 100101,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      186,
+      {
+        "table": "item",
+        "tuple_id": 100101,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      187,
+      {
+        "table": "item",
+        "tuple_id": 100102,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      188,
+      {
+        "table": "item",
+        "tuple_id": 100102,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      189,
+      {
+        "table": "item",
+        "tuple_id": 100103,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      190,
+      {
+        "table": "item",
+        "tuple_id": 100103,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      191,
+      {
+        "table": "item",
+        "tuple_id": 100104,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      192,
+      {
+        "table": "item",
+        "tuple_id": 100104,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      193,
+      {
+        "table": "item",
+        "tuple_id": 100105,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      194,
+      {
+        "table": "item",
+        "tuple_id": 100105,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      195,
+      {
+        "table": "item",
+        "tuple_id": 100106,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      196,
+      {
+        "table": "item",
+        "tuple_id": 100106,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      197,
+      {
+        "table": "item",
+        "tuple_id": 100107,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      198,
+      {
+        "table": "item",
+        "tuple_id": 100107,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      199,
+      {
+        "table": "item",
+        "tuple_id": 100108,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      200,
+      {
+        "table": "item",
+        "tuple_id": 100108,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ]
+  ],
+  "edges": [
+    [
+      1,
+      2,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      2,
+      4,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      2,
+      100,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      3,
+      4,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      4,
+      6,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      5,
+      6,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      6,
+      8,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      7,
+      8,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      8,
+      10,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      9,
+      10,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      10,
+      12,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      11,
+      12,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      12,
+      14,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      13,
+      14,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      14,
+      16,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      15,
+      16,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      16,
+      18,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      17,
+      18,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      18,
+      20,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      19,
+      20,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      20,
+      22,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      21,
+      22,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      22,
+      24,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      23,
+      24,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      24,
+      26,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      25,
+      26,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      26,
+      28,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      27,
+      28,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      28,
+      30,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      29,
+      30,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      30,
+      32,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      31,
+      32,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      32,
+      34,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      33,
+      34,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      34,
+      36,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      35,
+      36,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      36,
+      38,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      37,
+      38,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      38,
+      40,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      39,
+      40,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      40,
+      42,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      41,
+      42,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      42,
+      44,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      43,
+      44,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      44,
+      46,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      45,
+      46,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      46,
+      48,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      47,
+      48,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      48,
+      50,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      49,
+      50,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      50,
+      52,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      51,
+      52,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      52,
+      54,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      53,
+      54,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      54,
+      56,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      55,
+      56,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      56,
+      58,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      57,
+      58,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      58,
+      60,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      59,
+      60,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      60,
+      62,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      61,
+      62,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      62,
+      64,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      63,
+      64,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      64,
+      66,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      65,
+      66,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      66,
+      68,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      67,
+      68,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      68,
+      70,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      69,
+      70,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      70,
+      72,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      71,
+      72,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      72,
+      74,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      73,
+      74,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      74,
+      76,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      75,
+      76,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      76,
+      78,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      77,
+      78,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      78,
+      80,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      79,
+      80,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      80,
+      82,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      81,
+      82,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      82,
+      84,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      83,
+      84,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      84,
+      86,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      85,
+      86,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      86,
+      88,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      87,
+      88,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      88,
+      90,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      89,
+      90,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      90,
+      92,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      91,
+      92,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      92,
+      94,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      93,
+      94,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      94,
+      96,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      95,
+      96,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      96,
+      98,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      97,
+      98,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      98,
+      100,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      99,
+      100,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      101,
+      102,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      102,
+      104,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      102,
+      200,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      103,
+      104,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      104,
+      106,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      105,
+      106,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      106,
+      108,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      107,
+      108,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      108,
+      110,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      109,
+      110,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      110,
+      112,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      111,
+      112,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      112,
+      114,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      113,
+      114,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      114,
+      116,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      115,
+      116,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      116,
+      118,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      117,
+      118,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      118,
+      120,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      119,
+      120,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      120,
+      122,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      121,
+      122,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      122,
+      124,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      123,
+      124,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      124,
+      126,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      125,
+      126,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      126,
+      128,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      127,
+      128,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      128,
+      130,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      129,
+      130,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      130,
+      132,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      131,
+      132,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      132,
+      134,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      133,
+      134,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      134,
+      136,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      135,
+      136,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      136,
+      138,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      137,
+      138,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      138,
+      140,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      139,
+      140,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      140,
+      142,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      141,
+      142,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      142,
+      144,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      143,
+      144,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      144,
+      146,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      145,
+      146,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      146,
+      148,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      147,
+      148,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      148,
+      150,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      149,
+      150,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      150,
+      152,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      151,
+      152,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      152,
+      154,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      153,
+      154,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      154,
+      156,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      155,
+      156,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      156,
+      158,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      157,
+      158,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      158,
+      160,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      159,
+      160,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      160,
+      162,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      161,
+      162,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      162,
+      164,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      163,
+      164,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      164,
+      166,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      165,
+      166,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      166,
+      168,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      167,
+      168,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      168,
+      170,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      169,
+      170,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      170,
+      172,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      171,
+      172,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      172,
+      174,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      173,
+      174,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      174,
+      176,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      175,
+      176,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      176,
+      178,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      177,
+      178,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      178,
+      180,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      179,
+      180,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      180,
+      182,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      181,
+      182,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      182,
+      184,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      183,
+      184,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      184,
+      186,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      185,
+      186,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      186,
+      188,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      187,
+      188,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      188,
+      190,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      189,
+      190,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      190,
+      192,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      191,
+      192,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      192,
+      194,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      193,
+      194,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      194,
+      196,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      195,
+      196,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      196,
+      198,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      197,
+      198,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      198,
+      200,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      199,
+      200,
+      {
+        "weight": 0.0
+      }
+    ]
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "nodes": [
+    [
+      1,
+      {
+        "table": "item",
+        "tuple_id": 100001,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      2,
+      {
+        "table": "item",
+        "tuple_id": 100001,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      3,
+      {
+        "table": "item",
+        "tuple_id": 100002,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      4,
+      {
+        "table": "item",
+        "tuple_id": 100002,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      5,
+      {
+        "table": "item",
+        "tuple_id": 100003,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      6,
+      {
+        "table": "item",
+        "tuple_id": 100003,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      7,
+      {
+        "table": "item",
+        "tuple_id": 100004,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      8,
+      {
+        "table": "item",
+        "tuple_id": 100004,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      9,
+      {
+        "table": "item",
+        "tuple_id": 100005,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      10,
+      {
+        "table": "item",
+        "tuple_id": 100005,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      11,
+      {
+        "table": "item",
+        "tuple_id": 100006,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      12,
+      {
+        "table": "item",
+        "tuple_id": 100006,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      13,
+      {
+        "table": "item",
+        "tuple_id": 100007,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      14,
+      {
+        "table": "item",
+        "tuple_id": 100007,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ],
+    [
+      15,
+      {
+        "table": "item",
+        "tuple_id": 100008,
+        "attrs": [
+          "i_data",
+          "i_id",
+          "i_im_id",
+          "i_name",
+          "i_price"
+        ],
+        "weight": 1.0
+      }
+    ],
+    [
+      16,
+      {
+        "table": "item",
+        "tuple_id": 100008,
+        "attrs": [
+          "i_name",
+          "i_price"
+        ],
+        "weight": 2.0
+      }
+    ]
+  ],
+  "edges": [
+    [
+      1,
+      2,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      2,
+      4,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      2,
+      8,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      3,
+      4,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      4,
+      6,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      5,
+      6,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      6,
+      8,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      7,
+      8,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      9,
+      10,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      10,
+      12,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      10,
+      16,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      11,
+      12,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      12,
+      14,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      13,
+      14,
+      {
+        "weight": 0.0
+      }
+    ],
+    [
+      14,
+      16,
+      {
+        "weight": 1.0
+      }
+    ],
+    [
+      15,
+      16,
+      {
+        "weight": 0.0
+      }
+    ]
+  ]
+}
