@@ -4,7 +4,7 @@ set dotenv-load := true
 run:
     @python -B src/main.py
 
-# chay toan bo suite 109 unit tests
+# chay toan bo suite 115 unit tests
 test:
     -@python -B test/full_test.py
 

@@ -157,6 +157,28 @@ class TestUnbalancedGraph(GraphCase):
         self.assertFalse(Unbalanced(s, 2, .2).relocateTuple(s, 1, 20, 10))
         self.assert_unchanged(s, before)
 
+    def test_relocate_moves_neighbor_group_to_reduce_cut(self):
+        """Mục 5.4.1: chuyển kèm hàng xóm (≤ 2 hop) nếu giảm cạnh cắt và đích không quá tải."""
+        s = scheme({1: 2, 2: 1, 3: 1.5, 4: 1}, {10: {1, 2, 3}, 20: {4}}, [(1, 2, 5)])
+        before = deepcopy(s)
+        self.assertTrue(Unbalanced(s, 2, .5).relocateTuple(s, 1, 20, 10))
+        self.assertEqual(s.partitions, {10: {3}, 20: {1, 2, 4}})
+        self.assertEqual(cut_weight(s), 0)
+        self.assert_valid(s, before)
+        self.assert_balanced(s, .5)
+
+    def test_relocate_hops_zero_moves_only_candidate(self):
+        """hops=0 chỉ chuyển đỉnh ứng viên, không kéo theo hàng xóm."""
+        s = scheme({1: 2, 2: 1, 3: 1.5, 4: 1}, {10: {1, 2, 3}, 20: {4}}, [(1, 2, 5)])
+        self.assertTrue(Unbalanced(s, 2, .5, hops=0).relocateTuple(s, 1, 20, 10))
+        self.assertEqual(s.partitions, {10: {2, 3}, 20: {1, 4}})
+
+    def test_relocate_skips_neighbor_group_that_overloads_target(self):
+        """Nhóm hàng xóm làm đích vượt ngưỡng bị loại; vẫn chuyển riêng đỉnh ứng viên nếu hợp lệ."""
+        s = scheme({1: 2, 2: 1, 3: 1.5, 4: 1}, {10: {1, 2, 3}, 20: {4}}, [(1, 2, 5)])
+        self.assertTrue(Unbalanced(s, 2, .4).relocateTuple(s, 1, 20, 10))
+        self.assertEqual(s.partitions, {10: {2, 3}, 20: {1, 4}})
+
     def test_balanced_run_returns_independent_copy(self):
         """Đồ thị đã cân bằng giữ nguyên phân hoạch; kết quả không dùng chung graph/set đầu vào."""
         s = scheme({1: 2, 2: 2, 3: 2, 4: 2}, {10: {1, 2}, 20: {3, 4}}, [(1, 2, 3)])

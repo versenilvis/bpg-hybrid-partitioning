@@ -124,9 +124,9 @@ class PartitioningPipeline:
         """Dựng scheme ban đầu từ các giao dịch có ops ở mức dòng và cột."""
         return CreatePartitionScheme(transactions).run()
 
-    def hybrid_partitioning(self, partition_scheme: PartitionScheme, site_num: int = 2, workload_factor: float = 0.2) -> PartitionScheme:
+    def hybrid_partitioning(self, partition_scheme: PartitionScheme, site_num: int = 2, workload_factor: float = 0.2, use_bpg: bool = True) -> PartitionScheme:
         print(f"Bắt đầu hybrid_partitioning với {site_num} site...", flush=True)
-        result = Partitioning(partition_scheme, site_num=site_num, workload_factor=workload_factor).run()
+        result = Partitioning(partition_scheme, site_num=site_num, workload_factor=workload_factor, use_bpg = use_bpg).run()
         print(f"Đã chạy xong hybrid_partitioning: {len(result.partitions)} phân vùng.", flush=True)
         return result
 
