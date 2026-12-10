@@ -191,6 +191,15 @@ class TestUnbalancedGraph(GraphCase):
         result.heat_graph.nodes[1]['weight'] = 999
         self.assert_unchanged(s, before)
 
+    def test_rebalance_skips_group_that_underloads_source(self):
+        s = scheme({1: 4, 2: 2, 3: 3, 4: 3, 5: 1, 6: 6, 7: 11},
+                   {0: {1, 2, 3, 4, 5}, 1: {6}, 2: {7}}, [(1, 2, 1)])
+        model = Unbalanced(s, 3, .2)
+        loads = model.getLoads(model.run())
+        for load in loads.values():
+            self.assertGreaterEqual(load, 8)
+            self.assertLessEqual(load, 12)
+
     def test_rebalance_multiple_partitions(self):
         """Chuyển nhiều lần, cập nhật partition nóng/lạnh sau mỗi lần; cuối cùng đạt Equation 1."""
         s = scheme({1: 4, 2: 3, 3: 2, 4: 1, 5: 2}, {10: {1, 2, 3, 4}, 20: {5}, 30: set()})

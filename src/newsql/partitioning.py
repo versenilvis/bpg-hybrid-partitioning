@@ -197,7 +197,7 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
             Chuyển proeminent_tuple sang underloadPartition.
             Xét di chuyển kèm hàng xóm lân cận (cả nhóm), giới hạn self.hops bước nhảy (mặc định 2).
             Chọn nhóm cho tổng trọng số cạnh cắt nhỏ nhất ("minimal edge in the critical area"),
-            với điều kiện partition đích không bị quá tải sau khi nhận nhóm.
+            với điều kiện tải nguồn không xuống dưới ngưỡng và tải đích không vượt ngưỡng.
             Khi hòa cut thì ưu tiên nhóm ít đỉnh hơn (đỡ tốn chi phí di chuyển).
 
         Chỉ hàng xóm đang nằm cùng partition quá tải mới được kéo theo.
@@ -213,6 +213,7 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
         loads = self.getLoads(partition_scheme)
         total_heat = sum(graph.nodes[v]["weight"] for v in graph.nodes)
         avgWorkload = total_heat / len(partitions)
+        minLoad = (1 - self.workload_factor) * avgWorkload
         maxLoad = (1 + self.workload_factor) * avgWorkload
 
         best_key = None
@@ -222,7 +223,9 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
                 group = list(dict.fromkeys(group))
                 if not set(group).issubset(source):
                     continue
-                # Kiểm tra workload của partition đích sau khi nhận nhóm, vượt maxLoad thì bỏ.
+                removed = sum(graph.nodes[v]["weight"] for v in group)
+                if loads[overloadPartition] - removed < minLoad:
+                    continue
                 added = sum(graph.nodes[v]["weight"] for v in group if v not in target)
                 if loads[underloadPartition] + added > maxLoad:
                     continue
