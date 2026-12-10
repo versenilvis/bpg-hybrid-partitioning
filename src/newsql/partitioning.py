@@ -629,6 +629,10 @@ class Partitioning(): # Algorithm 2
             if self.use_bpg:
                 print(f"Đang chia thành {self.site_num} phân vùng bằng BPG...", flush=True)
                 G = bpg_partition(G, site_num=self.site_num)
+                # BPG labels start at 1. The pipeline uses zero-based site IDs.
+                G.partitions = {
+                    site: G.partitions.get(site + 1, set()) for site in range(self.site_num)
+                }
             else:
                 print(f"Đang chia thành {self.site_num} phân vùng bằng FirstPartitioning...", flush=True)
                 G = FirstPartitioning(G, self.site_num).run()

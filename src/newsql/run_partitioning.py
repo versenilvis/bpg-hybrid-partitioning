@@ -217,6 +217,17 @@ class PartitioningPipeline:
                 for site, tables in sorted(allocation_schema.items()):
                     target = targets[site]
                     for table, rows in tables.items():
+                        source_table = table
+                        if table == "oorder":
+                            cur.execute("""
+                                SELECT table_name FROM information_schema.tables
+                                WHERE table_schema = 'public' AND table_name IN ('oorder', 'order')
+                                ORDER BY (table_name = 'oorder') DESC LIMIT 1
+                            """)
+                            match = cur.fetchone()
+                            if match is None:
+                                raise ValueError('Thiếu bảng nguồn public.oorder hoặc public."order"')
+                            source_table = match[0]
                         cur.execute("""
                             SELECT k.column_name
                             FROM information_schema.table_constraints AS t
@@ -226,7 +237,7 @@ class PartitioningPipeline:
                             WHERE t.table_schema = 'public' AND t.table_name = %s
                               AND t.constraint_type = 'PRIMARY KEY'
                             ORDER BY k.ordinal_position
-                        """, (table,))
+                        """, (source_table,))
                         keys = [name for name, in cur.fetchall()]
                         if not keys:
                             raise ValueError(f"Thiếu khóa chính cho bảng {table}")
@@ -247,7 +258,7 @@ class PartitioningPipeline:
                                 SELECT %s, %s, jsonb_build_object({}) FROM {} WHERE {}
                                 ON CONFLICT (source_table, tuple_key) DO UPDATE
                                 SET attrs = dest.attrs || excluded.attrs
-                            """).format(target, fields, sql.Identifier("public", table), predicate),
+                            """).format(target, fields, sql.Identifier("public", source_table), predicate),
                                         (table, json.dumps(values), *values))
                             if cur.rowcount != 1:
                                 missing.append({"site": site, "table": table, "tuple_id": values})
