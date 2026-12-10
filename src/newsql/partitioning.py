@@ -196,9 +196,9 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
         Thực hiện các bước sau (mục 5.4.1):
             Chuyển proeminent_tuple sang underloadPartition.
             Xét di chuyển kèm hàng xóm lân cận (cả nhóm), giới hạn self.hops bước nhảy (mặc định 2).
-            Chọn nhóm cho tổng trọng số cạnh cắt nhỏ nhất ("minimal edge in the critical area"),
-            với điều kiện tải nguồn không xuống dưới ngưỡng và tải đích không vượt ngưỡng.
-            Khi hòa cut thì ưu tiên nhóm ít đỉnh hơn (đỡ tốn chi phí di chuyển).
+            Ưu tiên nhóm có tổng độ lệch ngoài ngưỡng nhỏ nhất. Tải đích không được vượt ngưỡng.
+            Tải nguồn có thể tạm xuống dưới ngưỡng nếu bước chuyển giảm tổng độ lệch.
+            Khi hòa độ lệch, ưu tiên cut nhỏ hơn rồi đến nhóm ít đỉnh hơn.
 
         Chỉ hàng xóm đang nằm cùng partition quá tải mới được kéo theo.
         Trả về True nếu đã di chuyển, False nếu không có nhóm hợp lệ (không sửa partition_scheme).
@@ -216,6 +216,12 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
         minLoad = (1 - self.workload_factor) * avgWorkload
         maxLoad = (1 + self.workload_factor) * avgWorkload
 
+        def imbalance(load: float) -> float:
+            return max(minLoad - load, load - maxLoad, 0)
+
+        source_load = loads[overloadPartition]
+        target_load = loads[underloadPartition]
+        current_imbalance = imbalance(source_load) + imbalance(target_load)
         best_key = None
         best_group: list[int] = []
         for level in _neighborhood_groups(graph, proeminent_tuple, self.hops):
@@ -224,15 +230,18 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
                 if not set(group).issubset(source):
                     continue
                 removed = sum(graph.nodes[v]["weight"] for v in group)
-                if loads[overloadPartition] - removed < minLoad:
-                    continue
                 added = sum(graph.nodes[v]["weight"] for v in group if v not in target)
-                if loads[underloadPartition] + added > maxLoad:
+                new_source_load = source_load - removed
+                new_target_load = target_load + added
+                if new_target_load > maxLoad:
+                    continue
+                new_imbalance = imbalance(new_source_load) + imbalance(new_target_load)
+                if new_source_load < minLoad and new_imbalance >= current_imbalance:
                     continue
                 trial = {pid: set(vs) for pid, vs in partitions.items()}
                 trial[overloadPartition].difference_update(group)
                 trial[underloadPartition].update(group)
-                key = (_cut_weight(graph, trial), len(group))
+                key = (new_imbalance, _cut_weight(graph, trial), len(group))
                 if best_key is None or key < best_key:
                     best_key = key
                     best_group = group
