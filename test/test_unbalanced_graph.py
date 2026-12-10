@@ -238,6 +238,16 @@ class TestUnbalancedGraph(GraphCase):
         self.assert_unchanged(result, before)
         self.assert_unchanged(s, before)
 
+    def test_rebalance_allows_intermediate_underload_when_it_improves_balance(self):
+        weights = dict(enumerate([6, 4, 3, 6, 2, 2, 2, 2, 2, 2, 1, 8], start=1))
+        s = scheme(weights, {0: {1, 2, 3}, 1: {4}, 2: set(range(5, 12)), 3: {12}})
+        before = deepcopy(s)
+        model = Unbalanced(s, 4, .2)
+        result = model.run()
+        self.assertEqual(model.getLoads(result), {0: 9, 1: 12, 2: 11, 3: 8})
+        self.assert_valid(result, s)
+        self.assert_unchanged(s, before)
+
     def test_partition_load_ties_use_smallest_id(self):
         """Theo mục 5.4.1, hòa tải phải chọn ID partition nhỏ nhất, không theo thứ tự dict."""
         s = scheme({1: 4, 2: 4, 3: 4, 4: 4, 5: 2, 6: 2},
