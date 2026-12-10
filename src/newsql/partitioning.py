@@ -9,6 +9,47 @@ except ImportError:
     from BPG.bpg import bpg_partition
 
 
+def _neighborhood_groups(heat_graph: nx.Graph, vertex: int, depth: int) -> list[list[list[int]]]:
+    """
+    Liệt kê các nhóm đỉnh ứng viên quanh vertex theo từng mức hop (mục 5.4.1, β mặc định = 2).
+    Trả về [nhóm 0 hop, nhóm 1 hop, nhóm 2 hop]:
+        - 0 hop: [vertex]
+        - 1 hop: [vertex, n] với n kề vertex
+        - 2 hop: [vertex, n, nn] với nn kề n, cách vertex đúng 2 cạnh
+    Thứ tự duyệt theo thứ tự kề của networkx nên kết quả ổn định giữa các lần chạy.
+    """
+    levels: list[list[list[int]]] = [[[vertex]]]
+    if depth < 1 or vertex not in heat_graph:
+        return levels
+    one_hop = [n for n in dict.fromkeys(heat_graph.neighbors(vertex)) if n != vertex]
+    levels.append([[vertex, n] for n in one_hop])
+    if depth >= 2:
+        one_hop_set = set(one_hop)
+        two_hops: list[list[int]] = []
+        seen: set[tuple[int, int]] = set()
+        for n in one_hop:
+            for nn in heat_graph.neighbors(n):
+                if nn != vertex and nn not in one_hop_set and (n, nn) not in seen:
+                    seen.add((n, nn))
+                    two_hops.append([vertex, n, nn])
+        levels.append(two_hops)
+    return levels
+
+
+def _cut_weight(heat_graph: nx.Graph, partitions: dict[int, set[int]]) -> float:
+    """Tổng trọng số cạnh (weight > 0) mà hai đầu không có partition lưu chung (tính cả bản sao)."""
+    owners: dict[int, set[int]] = {}
+    for pid, vertices in partitions.items():
+        for v in vertices:
+            owners.setdefault(v, set()).add(pid)
+    total = 0.0
+    for u, v, data in heat_graph.edges(data=True):
+        w = float(data.get("weight", 0.0))
+        if w > 0 and not (owners.get(u, set()) & owners.get(v, set())):
+            total += w
+    return total
+
+
 class FirstPartitioning(): # Algorithm 5
     def __init__(self, partition_scheme: PartitionScheme, site_num: int):
         self.partition_scheme = partition_scheme
@@ -106,10 +147,11 @@ class FirstPartitioning(): # Algorithm 5
 
 
 class PartitioningUnbalancedGraph(): # Algorithm 3
-    def __init__(self, partition_scheme: PartitionScheme, site_num: int, workload_factor: float):
+    def __init__(self, partition_scheme: PartitionScheme, site_num: int, workload_factor: float, hops: int = 2):
         self.partition_scheme = partition_scheme
         self.site_num = site_num
         self.workload_factor = workload_factor
+        self.hops = hops # số hop tối đa khi xét di chuyển kèm hàng xóm (mặc định 2 theo bài báo)
 
     def getLoads(self, partition_scheme: PartitionScheme) -> dict[int, float]:
         return {
@@ -151,41 +193,65 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
 
     def relocateTuple(self, partition_scheme: PartitionScheme, proeminent_tuple: int, underloadPartition: int, overloadPartition: int):
         """
-        Thực hiện các bước sau:
+        Thực hiện các bước sau (mục 5.4.1):
             Chuyển proeminent_tuple sang underloadPartition.
-            Di chuyển hàng xóm lân cận đi theo (di chuyển cả nhóm).
-            Giới hạn độ tìm kiếm = 2 bước nhảy.
+            Xét di chuyển kèm hàng xóm lân cận (cả nhóm), giới hạn self.hops bước nhảy (mặc định 2).
+            Ưu tiên nhóm có tổng độ lệch ngoài ngưỡng nhỏ nhất. Tải đích không được vượt ngưỡng.
+            Tải nguồn có thể tạm xuống dưới ngưỡng nếu bước chuyển giảm tổng độ lệch.
+            Khi hòa độ lệch, ưu tiên cut nhỏ hơn rồi đến nhóm ít đỉnh hơn.
 
+        Chỉ hàng xóm đang nằm cùng partition quá tải mới được kéo theo.
+        Trả về True nếu đã di chuyển, False nếu không có nhóm hợp lệ (không sửa partition_scheme).
         """
-        loads = self.getLoads(partition_scheme)
-        total_heat = sum(
-            partition_scheme.heat_graph.nodes[v]["weight"]
-            for v in partition_scheme.heat_graph.nodes
-        )
-
-        avgWorkload = total_heat / len(partition_scheme.partitions)
-
-        maxLoad = (1 + self.workload_factor) * avgWorkload
-        vertexWeight = partition_scheme.heat_graph.nodes[proeminent_tuple]["weight"]
-
-        """
-        Kiểm tra workload của partition đích sau khi nhận vertex.
-        Nếu vượt quá maxload thì sẽ không di chuyển
-        """
-        if loads[underloadPartition] + vertexWeight > maxLoad:
+        graph = partition_scheme.heat_graph
+        partitions = partition_scheme.partitions
+        source = partitions[overloadPartition]
+        target = partitions[underloadPartition]
+        if proeminent_tuple not in source or overloadPartition == underloadPartition:
             return False
 
-        # Chuyển proeminent_tuple sang underloadPartition.
-        partition_scheme.partitions[overloadPartition].remove(proeminent_tuple)
-        partition_scheme.partitions[underloadPartition].add(proeminent_tuple)
+        loads = self.getLoads(partition_scheme)
+        total_heat = sum(graph.nodes[v]["weight"] for v in graph.nodes)
+        avgWorkload = total_heat / len(partitions)
+        minLoad = (1 - self.workload_factor) * avgWorkload
+        maxLoad = (1 + self.workload_factor) * avgWorkload
 
-        """
-        TODO: Áp dụng hai bước dưới đây sẽ tối ưu thuật toán hơn. Nhưng vì
-        bài báo không nhắc đến phương pháp cụ thể, áp dụng vào thì sẽ gây ra phức tạp không
-        cần thiết. **Nchung là t ko biết làm.
-        """
-        # Di chuyển hàng xóm lân cận đi theo (di chuyển cả nhóm).
-        # Giới hạn độ tìm kiếm = 2 bước nhảy.
+        def imbalance(load: float) -> float:
+            return max(minLoad - load, load - maxLoad, 0)
+
+        source_load = loads[overloadPartition]
+        target_load = loads[underloadPartition]
+        current_imbalance = imbalance(source_load) + imbalance(target_load)
+        best_key = None
+        best_group: list[int] = []
+        for level in _neighborhood_groups(graph, proeminent_tuple, self.hops):
+            for group in level:
+                group = list(dict.fromkeys(group))
+                if not set(group).issubset(source):
+                    continue
+                removed = sum(graph.nodes[v]["weight"] for v in group)
+                added = sum(graph.nodes[v]["weight"] for v in group if v not in target)
+                new_source_load = source_load - removed
+                new_target_load = target_load + added
+                if new_target_load > maxLoad:
+                    continue
+                new_imbalance = imbalance(new_source_load) + imbalance(new_target_load)
+                if new_source_load < minLoad and new_imbalance >= current_imbalance:
+                    continue
+                trial = {pid: set(vs) for pid, vs in partitions.items()}
+                trial[overloadPartition].difference_update(group)
+                trial[underloadPartition].update(group)
+                key = (new_imbalance, _cut_weight(graph, trial), len(group))
+                if best_key is None or key < best_key:
+                    best_key = key
+                    best_group = group
+
+        if best_key is None:
+            return False
+
+        # Chuyển proeminent_tuple (và nhóm hàng xóm được chọn) sang underloadPartition.
+        source.difference_update(best_group)
+        target.update(best_group)
         return True
 
     def run(self, recursion_depth: int = 20) -> PartitionScheme:
@@ -226,7 +292,7 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
         overloadedPartition = max(loads, key=lambda pid: (loads[pid], -pid))
 
         if (loads[overloadedPartition] > (1 + self.workload_factor) * avgWorkload or loads[underloadedPartition] < (1-self.workload_factor) * avgWorkload):
-            G = PartitioningUnbalancedGraph(G, self.site_num, self.workload_factor).run(recursion_depth=recursion_depth-1)
+            G = PartitioningUnbalancedGraph(G, self.site_num, self.workload_factor, self.hops).run(recursion_depth=recursion_depth-1)
 
         return G
 
@@ -383,39 +449,13 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
         current_cut = self.calculateMinimumCut(partition_scheme)
         minimal_cut = float('inf') # Cạnh nhỏ nhất sau khi di chuyển vertex.
         best_vertices = []
-        heat_graph = partition_scheme.heat_graph
         source_vertices = partition_scheme.partitions[origin_partition]
         # Kiểm tra xem các đỉnh đều thuộc original partition hay không.
         if vertex not in source_vertices or origin_partition == target_partition:
             return -1, []
-        """
-        Tính min cho 1 đỉnh.
-        """
-        minimal_cut, best_vertices = self.updateMinCut(partition_scheme, [[vertex]], origin_partition, target_partition)
-
-        """
-        Tính min cho 1 hop - 2 đỉnh.
-        """
-        # Các đỉnh cách vertex đúng 1 cạnh
-        one_hop = set(heat_graph.neighbors(vertex)) - {vertex}
-        if self.depth_search >= 1:
-            one_hop_groups = [[vertex, neighbor] for neighbor in one_hop]
-            cut, vertices = self.updateMinCut(partition_scheme, one_hop_groups, origin_partition, target_partition)
-            if cut < minimal_cut:
-                minimal_cut = cut
-                best_vertices = vertices
-        """
-        Tính min cho 2 hop - 3 đỉnh.
-        """
-        if self.depth_search >= 2:
-            # Các đỉnh cách vertex đúng 2 cạnh
-            two_hops = set()
-            for neighbor in one_hop:
-                for next_neighbor in heat_graph.neighbors(neighbor):
-                    if next_neighbor != vertex and next_neighbor not in one_hop:
-                        two_hops.add((vertex, neighbor, next_neighbor))
-            # Chuyển các đỉnh trong phương án sang target_partition
-            cut, vertices = self.updateMinCut(partition_scheme, two_hops, origin_partition, target_partition)
+        # Mức 0 hop: chỉ vertex; 1 hop: vertex + 1 hàng xóm; 2 hop: vertex + đường đi 2 cạnh.
+        for groups in _neighborhood_groups(partition_scheme.heat_graph, vertex, self.depth_search):
+            cut, vertices = self.updateMinCut(partition_scheme, groups, origin_partition, target_partition)
             if cut < minimal_cut:
                 minimal_cut = cut
                 best_vertices = vertices
@@ -438,46 +478,66 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
     def explorePossibilititesReplication(self, partition_scheme: PartitionScheme, vertex_one: int, vertex_two: int, partition_one: int, partition_two: int) -> PartitionScheme:
         """
         Tạo bản sao dữ liệu nếu hàm explorePossibility không hợp lệ (trả về -1).
-
-        TODO: Tạo bản sao cả node hàng xóm. Quá khó nên h ko làm đâu.
+        Theo mục 5.4.1: nhân bản một đầu mút của cạnh cắt "và, nếu cần, hàng xóm của nó".
 
         Đầu vào:
             vertex_one thuộc partition_one.
             vertex_two thuộc partition_two.
 
-        Bước làm:
-            Tạo bảng sao vertex_one ở partition_two.
-                Kiểm tra thỏa phương trình 1 và 2.
-                Nếu thỏa, trả về partition_scheme và dừng.
-            Tạo bảng sao vertex_one ở partition_two.
-                Kiểm tra thỏa phương trình 1 và 2.
-                Nếu thỏa, trả về partition_scheme và dừng.
+        Bước làm (xét các nhóm từ 0 hop đến depth_search hop):
+            Thử hai chiều:
+                - Nhân bản vertex_one (kèm nhóm hàng xóm) sang partition_two.
+                - Nhân bản vertex_two (kèm nhóm hàng xóm) sang partition_one.
+            Hàng xóm được nhân bản kèm phải nằm cùng partition nguồn và chưa có bản sao ở đích.
+            Phương án hợp lệ phải thỏa phương trình 1 (checkBalance) và 2 (checkMinPartition).
+            Trong các phương án hợp lệ, chọn cut nhỏ nhất; hòa thì chọn ít bản sao hơn
+            (replication làm tăng kích thước CSDL, nên chỉ kèm hàng xóm khi thật sự giảm thêm cut),
+            rồi đến chiều được thử trước.
 
         Note:
             Hàm kiểm tra equation 1: checkBalance
             Hàm kiểm tra equation 2: checkMinPartition
         """
-        candidates = [
-            (vertex_one, partition_two),
-            (vertex_two, partition_one)
+        graph = partition_scheme.heat_graph
+        partitions = partition_scheme.partitions
+        directions = [
+            (vertex_one, partition_one, partition_two),
+            (vertex_two, partition_two, partition_one),
+        ]
+        levels_by_direction = [
+            _neighborhood_groups(graph, vertex, self.depth_search)
+            for vertex, _, _ in directions
         ]
 
-        for vertex, target_partition in candidates:
-            trial_scheme = PartitionScheme(
-                partition_scheme.heat_graph,
-                {pid: set(vs) for pid, vs in partition_scheme.partitions.items()},
-            )
+        best_key = None
+        best_scheme = None
+        for (vertex, source_partition, target_partition), levels in zip(directions, levels_by_direction):
+            source = partitions.get(source_partition, set())
+            target = partitions.get(target_partition, set())
+            for level in levels:
+                for group in level:
+                    group = list(dict.fromkeys(group))
+                    neighbors = group[1:]
+                    if any(n not in source or n in target for n in neighbors):
+                        continue
 
-            self.createReplication(
-                trial_scheme,
-                vertex,
-                target_partition
-            )
-            if not self.checkBalance(trial_scheme):
-                continue
-            if not self.checkMinPartition(partition_scheme, trial_scheme):
-                continue
-            return trial_scheme
+                    trial_scheme = PartitionScheme(
+                        graph,
+                        {pid: set(vs) for pid, vs in partitions.items()},
+                    )
+                    for v in group:
+                        self.createReplication(trial_scheme, v, target_partition)
+                    if not self.checkBalance(trial_scheme):
+                        continue
+                    if not self.checkMinPartition(partition_scheme, trial_scheme):
+                        continue
+
+                    key = (self.calculateMinimumCut(trial_scheme), len(group))
+                    if best_key is None or key < best_key:
+                        best_key = key
+                        best_scheme = trial_scheme
+        if best_scheme is not None:
+            return best_scheme
 
         # Không tìm được phương án hợp lệ
         return partition_scheme
@@ -581,6 +641,10 @@ class Partitioning(): # Algorithm 2
             if self.use_bpg:
                 print(f"Đang chia thành {self.site_num} phân vùng bằng BPG...", flush=True)
                 G = bpg_partition(G, site_num=self.site_num)
+                # BPG labels start at 1. The pipeline uses zero-based site IDs.
+                G.partitions = {
+                    site: G.partitions.get(site + 1, set()) for site in range(self.site_num)
+                }
             else:
                 print(f"Đang chia thành {self.site_num} phân vùng bằng FirstPartitioning...", flush=True)
                 G = FirstPartitioning(G, self.site_num).run()
