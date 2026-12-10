@@ -162,6 +162,32 @@ class TestMinimumCutGraph(GraphCase):
         self.assert_balanced(result, .5)
         self.assert_unchanged(s, before)
 
+    def test_replication_includes_neighborhood_when_it_reduces_cut(self):
+        """Mục 5.4.1: nhân bản đầu mút kèm hàng xóm nếu giảm thêm cut và vẫn thỏa Eq.1, Eq.2."""
+        s = scheme({i: 1 for i in range(1, 5)}, {10: {1, 2}, 20: {3, 4}},
+                   [(1, 3, 5), (2, 4, 4), (1, 2, 7)])
+        before = deepcopy(s)
+        model = MinCut(s, 1)
+        result = model.explorePossibilititesReplication(s, 1, 3, 10, 20)
+        self.assertEqual(result.partitions, {10: {1, 2}, 20: {1, 2, 3, 4}})
+        self.assertEqual(model.calculateMinimumCut(result), 0)
+        self.assert_balanced(result, 1)
+        self.assert_valid(result, before, replicas=True)
+        self.assert_unchanged(s, before)
+
+    def test_replication_prefers_single_replica_on_equal_cut(self):
+        """Hàng xóm không giảm thêm cut thì chỉ nhân bản một đỉnh (ít bản sao hơn)."""
+        s = scheme({i: 1 for i in range(1, 5)}, {10: {1, 2}, 20: {3, 4}}, [(1, 3, 5), (1, 2, 7)])
+        result = MinCut(s, 1).explorePossibilititesReplication(s, 1, 3, 10, 20)
+        self.assertEqual(result.partitions, {10: {1, 2}, 20: {1, 3, 4}})
+
+    def test_replication_depth_zero_ignores_neighborhood(self):
+        """depth_search=0 chỉ nhân bản đầu mút của cạnh cắt."""
+        s = scheme({i: 1 for i in range(1, 5)}, {10: {1, 2}, 20: {3, 4}},
+                   [(1, 3, 5), (2, 4, 4), (1, 2, 7)])
+        result = MinCut(s, 1, depth_search=0).explorePossibilititesReplication(s, 1, 3, 10, 20)
+        self.assertEqual(result.partitions, {10: {1, 2}, 20: {1, 3, 4}})
+
     def test_replication_rejects_overload_and_no_improvement(self):
         """Từ chối replica nếu quá tải hoặc không giảm cut, giữ nguyên phân hoạch."""
         for weight, alpha in [(9, 0), (0, .5)]:
