@@ -1,4 +1,4 @@
-"""Compare the initial horizontal BPG and NewSQL layouts on an independent TPC-C log."""
+"""So sánh phân vùng ban đầu của BPG và NewSQL trên một log TPC-C độc lập."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -41,6 +41,7 @@ def classify(transactions, owners):
 
 
 def horizontal_owners(conn, training_log, transactions):
+    """Tìm mảnh ngang chứa từng dòng bằng vị từ và nhãn BPG đã học từ log huấn luyện."""
     labels = run_bpg(training_log)
     requested = defaultdict(lambda: defaultdict(set))
     for tx in transactions:

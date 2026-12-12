@@ -83,7 +83,7 @@ class PartitioningPipeline:
             else:
                 attrs = sorted({col.name.lower() for expr in expressions for col in expr.find_all(exp.Column)})
             if not set(keys).issubset(equalities):
-                # TPC-C never changes a customer's name or primary key.
+                # Giao dịch TPC-C không đổi họ tên hoặc khóa chính của khách hàng.
                 lookup_columns = ("c_w_id", "c_d_id", "c_last")
                 if (customer_ids_by_last is not None and isinstance(statement, exp.Select)
                         and table == "customer" and keys == ["c_w_id", "c_d_id", "c_id"]
@@ -225,14 +225,14 @@ class PartitioningPipeline:
         self, allocation_schema: dict[int, dict[str, list[dict]]], *,
         dsn: str, fragment_schema: str = "hybrid_fragments",
     ):
-        """Thực sự phân mảnh dữ liệu giữa hai máy. Phân bổ lại dữ liệu có trong heatgraph."""
+        """Tạo một bảng chứa các mảnh được gán cho mỗi site từ dữ liệu nguồn."""
         import psycopg2
         from psycopg2 import sql
 
         if set(allocation_schema) != {0, 1}:
             raise ValueError("Cần allocation đầy đủ cho site 0 và 1 (site rỗng dùng {}).")
         with closing(psycopg2.connect(dsn)) as connection, connection.cursor() as cur:
-            # CockroachDB applies schema and placement changes before the data transaction.
+            # Tạo bảng và đặt quy tắc vị trí trước khi mở giao dịch ghi các mảnh.
             connection.autocommit = True
             cur.execute(sql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(sql.Identifier(fragment_schema)))
             targets = {}

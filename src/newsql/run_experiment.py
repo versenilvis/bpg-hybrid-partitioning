@@ -1,4 +1,4 @@
-"""Build and deploy both Issue 9 layouts for a controlled TPC-C-derived workload."""
+"""Dựng và triển khai hai phương án của issue #9 với workload kiểm soát dựa trên TPC-C."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -54,7 +54,7 @@ def cross_site(work, owners):
 
 
 def optimize(pipeline, work, owners):
-    # Single-column vertices let both algorithms preserve the actual initial locations.
+    # Mỗi đỉnh biểu diễn một cột để giữ đúng vị trí ban đầu khi dựng heat graph tối ưu.
     ops = [[{**op, "attrs": [attr]} for op in tx["ops"] for attr in op["attrs"]] for tx in work]
     scheme = pipeline.get_partitionscheme([{"ops": tx} for tx in ops])
     graph = scheme.heat_graph
@@ -90,7 +90,7 @@ def main():
     if not hot:
         cli.error("Training log contains no mapped customer reads or writes")
 
-    # Sample known hot rows and fill the remainder from a fixed snapshot population.
+    # Lấy một phần dòng được truy cập nhiều và bổ sung từ tập dòng cố định trong snapshot.
     with closing(psycopg2.connect(dsn)) as conn, conn.cursor() as cur:
         cur.execute("""
             SELECT c_w_id, c_d_id, c_id FROM public.customer
@@ -106,7 +106,7 @@ def main():
         for home, rows in customers.items():
             customers[home] = sorted(rows, key=lambda key: (-customer_heat[key], key))[:32]
 
-        # Declare the universe before generating either independent workload.
+        # Chốt tập dữ liệu trước khi sinh workload tối ưu và workload kiểm thử.
         universe = [{
             "ops": [
                 {"table": "warehouse", "tuple_id": home, "attrs": ["w_name"]},
