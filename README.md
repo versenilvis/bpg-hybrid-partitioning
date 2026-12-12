@@ -148,6 +148,19 @@ python -m src.newsql.benchmark_fragments \
 
 Runner kiểm tra đủ dữ liệu cho workload trên cả hai layout và xác nhận vị trí replica trước khi đo. Nó khôi phục các mảnh đã ghi giữa các lượt, tính thời gian retry vào p95 của các giao dịch commit và báo riêng số giao dịch hết lượt retry. Workload JSON hỗ trợ đọc và cập nhật cộng hoặc trừ số trên các hàng có sẵn. BenchBase TPC-C đầy đủ cần thêm xử lý cho insert, delete và truy vấn theo khoảng.
 
+Để dựng hai layout và chạy TN1 rồi TN2 cho workload kiểm soát trên dữ liệu TPC-C, dùng cùng `TN2_DSN` trỏ tới bản sao thử nghiệm có hai warehouse.
+
+```bash
+python -m src.newsql.run_experiment \
+  --train src/result/<training-run>/postgres.log --output /tmp/issue9 \
+  --prefix issue9_final --profile balanced
+python -m src.newsql.benchmark_fragments \
+  --deployed issue9_final_newsql issue9_final_bpg \
+  --workload /tmp/issue9/workload.json --clients 4 16 --transactions-per-client 45
+```
+
+TN1 dùng log huấn luyện để dựng BPG trên datablock ngang và Algorithm 5 trên heat graph. Với trường chưa có site trong layout, cả hai nhánh dùng site của warehouse. Chương trình tạo 100 giao dịch để tối ưu và 180 giao dịch độc lập để đánh giá. Profile `remote-heavy` tăng tỷ lệ chọn khách ở warehouse khác từ 15% lên 60%. Hai layout đều được kiểm tra theo cùng giới hạn số trường mỗi site và số bản sao trước khi triển khai. Kết quả áp dụng cho workload kiểm soát này, gồm đọc và cập nhật trên `warehouse`, `district` và `customer`.
+
 ## Tài liệu tham khảo
 
 [1] P. Niu, B. Ren, H. Wu, and X. Yao, "Modeling and optimization for massive data allocation in database," arXiv:2605.31002, Jun 2026
