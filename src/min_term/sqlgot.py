@@ -18,7 +18,7 @@ COMPACT_PARAMETER = re.compile(
     | (?P<dollar_quote>\$(?:[^\W\d]\w*)?\$).*?(?P=dollar_quote)
     | --[^\r\n]*
     | /\*.*?\*/
-    | (?P<parameter_comma>,(?=\$[0-9]))
+    | (?P<parameter>\$[0-9]+)
     """,
     re.VERBOSE | re.DOTALL,
 )
@@ -30,7 +30,7 @@ def _parse_query(query: str) -> list[exp.Expr | None]:
     except TokenError:
         # SQLGlot có thể nhầm tham số PostgreSQL viết sát nhau với chuỗi phân cách bằng dấu đô la.
         spaced_query = COMPACT_PARAMETER.sub(
-            lambda token: ", " if token["parameter_comma"] else token[0],
+            lambda token: f" {token[0]} " if token["parameter"] else token[0],
             query,
         )
         if spaced_query == query:
