@@ -4,7 +4,6 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from decimal import Decimal
-from itertools import cycle, islice
 import json
 import math
 import os
@@ -171,8 +170,8 @@ def measure(dsn, schema, routes, clients, per_client):
                         sleep(jitter.uniform(0, min(.25, .005 * 2 ** attempt)))
 
             try:
-                first = worker_id % len(routes)
-                requests = list(islice(cycle(routes), first, first + per_client))
+                requests = [routes[(worker_id + index * clients) % len(routes)]
+                            for index in range(per_client)]
                 for request in requests[:5]:
                     transact(request)
                 start.wait()
