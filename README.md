@@ -126,6 +126,28 @@ Thuật toán giảm chi phí giao dịch phân tán bằng di chuyển cụm đ
 
 ---
 
+## Chạy thử workload qua fragment
+
+Đặt `TN2_DSN` trỏ tới database thử nghiệm có hai layout đã triển khai từ cùng snapshot. Mỗi layout nằm trong một schema, với bảng `site_1` và `site_2` trên hai node tương ứng. File JSON gồm danh sách giao dịch. Mỗi giao dịch có `ops`, mỗi thao tác có `table`, `tuple_id`, `attrs` để đọc và/hoặc `add` để cộng vào cột số.
+
+```json
+[
+  {
+    "ops": [
+      {"table": "warehouse", "tuple_id": 1, "attrs": ["w_tax"]},
+      {"table": "warehouse", "tuple_id": 2, "add": {"w_ytd": "1.00"}}
+    ]
+  }
+]
+```
+
+```bash
+python -m src.newsql.benchmark_fragments \
+  --deployed newsql_final bpg_final --workload transactions.json --clients 4 16
+```
+
+Runner kiểm tra đủ dữ liệu cho workload trên cả hai layout và xác nhận vị trí replica trước khi đo. Nó khôi phục các mảnh đã ghi giữa các lượt, tính thời gian retry vào p95 của các giao dịch commit và báo riêng số giao dịch hết lượt retry. Workload JSON hỗ trợ đọc và cập nhật cộng hoặc trừ số trên các hàng có sẵn. BenchBase TPC-C đầy đủ cần thêm xử lý cho insert, delete và truy vấn theo khoảng.
+
 ## Tài liệu tham khảo
 
 [1] P. Niu, B. Ren, H. Wu, and X. Yao, "Modeling and optimization for massive data allocation in database," arXiv:2605.31002, Jun 2026
