@@ -147,7 +147,7 @@ def tuning_footprint(cur, statement, schema):
                 continue
             keys = TABLES[table]
             cols = [col.name.lower() for col in node.this.expressions]
-            node.set("returning", exp.Returning(expressions=[exp.column(pk) for pk in (*keys, "issue9_site")]))
+            node.set("returning", exp.Returning(expressions=[exp.column(pk) for pk in (*keys, "placement_site")]))
             cur.execute(node.sql(dialect="postgres"))
             ops.extend({"table": table, "tuple_id": key, "attrs": cols, "site": site}
                        for *key, site in cur.fetchall())
@@ -177,7 +177,7 @@ def tuning_footprint(cur, statement, schema):
             attrs = columns
         key_lists = [TABLES[table.name.lower()] for table in tables]
         query.set("expressions", [exp.column(key, table=table.alias_or_name)
-                                  for table, keys in zip(tables, key_lists) for key in (*keys, "issue9_site")])
+                                  for table, keys in zip(tables, key_lists) for key in (*keys, "placement_site")])
         cur.execute(query.sql(dialect="postgres"))
         for row in cur.fetchall():
             offset = 0
@@ -198,7 +198,7 @@ def prepare_tuning(dsn, transactions):
         with conn:
             cur.execute("SELECT table_name, column_name FROM information_schema.columns "
                         "WHERE table_schema = 'public' AND table_name IN %s "
-                        "AND column_name <> 'issue9_site'", (tuple(schema),))
+                        "AND column_name <> 'placement_site'", (tuple(schema),))
             for table, column in cur:
                 schema[table].add(column)
         workload = []

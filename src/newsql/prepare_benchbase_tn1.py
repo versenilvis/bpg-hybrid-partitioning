@@ -56,7 +56,8 @@ def main():
             cur.execute("SELECT current_database()")
             if not cur.fetchone()[0].startswith("tpcc_initial_tn1_final_"):
                 raise ValueError("Cần dùng bản sao mới dành riêng cho TN1")
-            cur.execute("SELECT 1 FROM information_schema.columns WHERE column_name = 'issue9_site'")
+            cur.execute("SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' "
+                        "AND column_name ~ '_site$'")
             if cur.fetchone():
                 raise ValueError("Chạy log khởi tạo trước khi đặt dữ liệu lên hai site")
             conn.rollback()

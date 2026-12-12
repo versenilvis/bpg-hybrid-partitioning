@@ -109,14 +109,14 @@ def place(conn, table, labels, rule):
     target = sql.Identifier("public", table)
     with conn.cursor() as cur:
         cur.execute("SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' "
-                    "AND table_name = %s AND column_name = 'issue9_site'", (table,))
+                    "AND table_name = %s AND column_name = 'placement_site'", (table,))
         has_site_column = cur.fetchone() is not None
         if rule is None:
             columns, classify = [], None
         else:
             columns, classify = bpg_classifier(cur, table, *rule)
         cur.execute(sql.SQL("SELECT {} FROM {}").format(
-            sql.SQL(", ").join(map(sql.Identifier, (*keys, *columns, *(("issue9_site",) if has_site_column else ())))),
+            sql.SQL(", ").join(map(sql.Identifier, (*keys, *columns, *(("placement_site",) if has_site_column else ())))),
             target,
         ))
         rows_by_site = {1: [], 2: []}
@@ -136,7 +136,7 @@ def place(conn, table, labels, rule):
         if not has_site_column:
             default_site = max(rows_by_site, key=lambda site: len(rows_by_site[site]))
             cur.execute(sql.SQL(
-                "ALTER TABLE {} ADD COLUMN issue9_site INT NOT NULL DEFAULT {} NOT VISIBLE"
+                "ALTER TABLE {} ADD COLUMN placement_site INT NOT NULL DEFAULT {} NOT VISIBLE"
             ).format(target, sql.Literal(default_site)))
             rows_by_site[default_site].clear()
         for site, rows in rows_by_site.items():
@@ -146,8 +146,8 @@ def place(conn, table, labels, rule):
                 sql.SQL("dest.{0} = chosen.{0}").format(sql.Identifier(key)) for key in primary
             )
             update = sql.SQL("""
-                UPDATE {} AS dest SET issue9_site = {}
-                FROM (VALUES %s) AS chosen ({}) WHERE {} AND dest.issue9_site <> {}
+                UPDATE {} AS dest SET placement_site = {}
+                FROM (VALUES %s) AS chosen ({}) WHERE {} AND dest.placement_site <> {}
             """).format(target, sql.Literal(site), sql.SQL(", ").join(map(sql.Identifier, primary)),
                         match, sql.Literal(site))
             for start in range(0, len(rows), 3000):
@@ -163,15 +163,15 @@ def place(conn, table, labels, rule):
         cur.execute(sql.SQL("SELECT constraint_name, details FROM [SHOW CONSTRAINTS FROM {}] "
                             "WHERE constraint_type = 'PRIMARY KEY'").format(target))
         index, details = cur.fetchone()
-        if "issue9_site" not in details:
-            cur.execute(sql.SQL("ALTER TABLE {} ALTER PRIMARY KEY USING COLUMNS (issue9_site, {})").format(
+        if "placement_site" not in details:
+            cur.execute(sql.SQL("ALTER TABLE {} ALTER PRIMARY KEY USING COLUMNS (placement_site, {})").format(
                 target, sql.SQL(", ").join(map(sql.Identifier, primary)),
             ))
             cur.execute(sql.SQL("SELECT constraint_name FROM [SHOW CONSTRAINTS FROM {}] "
                                 "WHERE constraint_type = 'PRIMARY KEY'").format(target))
             index, = cur.fetchone()
         cur.execute(sql.SQL("""
-            ALTER TABLE {} PARTITION BY LIST (issue9_site)
+            ALTER TABLE {} PARTITION BY LIST (placement_site)
             (PARTITION p_site1 VALUES IN (1), PARTITION p_site2 VALUES IN (2))
         """).format(target))
         for site in (1, 2):
@@ -180,28 +180,28 @@ def place(conn, table, labels, rule):
                                     sql.Identifier(f"p_site{site}"), target, sql.Identifier(index)), (f"[+site={site}]",))
         cur.execute(sql.SQL("ALTER TABLE {} SPLIT AT VALUES (1), (2)").format(target))
         if table in ("oorder", "order_line", "new_order", "history"):
-            function = sql.Identifier("public", f"issue9_site_{table}")
+            function = sql.Identifier("public", f"assign_placement_site_{table}")
             # CockroachDB không đưa cột ẩn vào dòng NEW của trigger.
-            cur.execute(sql.SQL("ALTER TABLE {} ALTER COLUMN issue9_site SET VISIBLE").format(target))
-            cur.execute(sql.SQL("DROP TRIGGER IF EXISTS issue9_place_insert ON {}").format(target))
+            cur.execute(sql.SQL("ALTER TABLE {} ALTER COLUMN placement_site SET VISIBLE").format(target))
+            cur.execute(sql.SQL("DROP TRIGGER IF EXISTS assign_placement_site ON {}").format(target))
             cur.execute(sql.SQL("DROP FUNCTION IF EXISTS {}()").format(function))
             cur.execute(sql.SQL("""
                 CREATE FUNCTION {}() RETURNS TRIGGER LANGUAGE plpgsql AS $$
                 BEGIN
-                    NEW.issue9_site := CASE WHEN NEW.{} % 2 = 0 THEN 2 ELSE 1 END;
+                    NEW.placement_site := CASE WHEN NEW.{} % 2 = 0 THEN 2 ELSE 1 END;
                     RETURN NEW;
                 END;
                 $$
             """).format(function, sql.Identifier(home_column)))
-            cur.execute(sql.SQL("CREATE TRIGGER issue9_place_insert BEFORE INSERT ON {} "
+            cur.execute(sql.SQL("CREATE TRIGGER assign_placement_site BEFORE INSERT ON {} "
                                 "FOR EACH ROW EXECUTE FUNCTION {}()").format(target, function))
-        cur.execute(sql.SQL("SELECT issue9_site, count(*) FROM {} GROUP BY issue9_site").format(target))
+        cur.execute(sql.SQL("SELECT placement_site, count(*) FROM {} GROUP BY placement_site").format(target))
         if dict(cur.fetchall()) != dict(counts):
             raise RuntimeError(f"Số dòng tại từng site của {table} không đúng")
         examples = {}
         ordering = sql.SQL(", ").join(map(sql.Identifier, primary))
         for site in counts:
-            cur.execute(sql.SQL("SELECT {} FROM {} WHERE issue9_site = %s ORDER BY {} LIMIT 1").format(
+            cur.execute(sql.SQL("SELECT {} FROM {} WHERE placement_site = %s ORDER BY {} LIMIT 1").format(
                 ordering, target, ordering), (site,))
             examples[site] = (site, *cur.fetchone())
     return counts, fallback, examples
@@ -236,9 +236,10 @@ def main():
             db, = cur.fetchone()
             if not db.startswith("tpcc_initial_"):
                 cli.error("Chỉ áp dụng trên database thử nghiệm có tên bắt đầu bằng tpcc_initial_")
-            cur.execute("SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' "
-                        "AND column_name = 'issue9_site'")
-            if cur.fetchone() and not args.resume:
+            cur.execute("SELECT DISTINCT column_name FROM information_schema.columns "
+                        "WHERE table_schema = 'public' AND column_name ~ '_site$'")
+            site_columns = {column for column, in cur.fetchall()}
+            if site_columns and (not args.resume or site_columns != {"placement_site"}):
                 cli.error("Cần bản sao mới của snapshot TPC-C")
         labels = newsql_labels(args.train) if args.algo == "newsql" else {}
         rules = {table: (terms, mapping) for table, terms, mapping in bpg_rules(args.train)} if args.algo == "bpg" else {}

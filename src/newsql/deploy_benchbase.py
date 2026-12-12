@@ -18,7 +18,7 @@ from .optimize_benchbase import STRUCTURAL
 from .place_initial_tpcc import TABLES, verify_placement
 
 
-FRAGMENT_SCHEMA = "issue9_fragments"
+FRAGMENT_SCHEMA = "tpcc_fragments"
 
 
 def wait_for_ranges(conn, schema):
@@ -77,9 +77,9 @@ def deploy(conn, allocation, schema):
         if not cur.fetchone()[0].startswith("tpcc_initial_tn2_"):
             raise ValueError("Chỉ triển khai trên bản sao riêng của TN2")
         cur.execute("SELECT table_name FROM information_schema.columns "
-                    "WHERE table_schema = 'public' AND column_name = 'issue9_site' AND is_hidden = 'YES'")
+                    "WHERE table_schema = 'public' AND column_name = 'placement_site' AND is_hidden = 'YES'")
         for table, in cur.fetchall():
-            cur.execute(sql.SQL("ALTER TABLE {} ALTER COLUMN issue9_site SET VISIBLE").format(
+            cur.execute(sql.SQL("ALTER TABLE {} ALTER COLUMN placement_site SET VISIBLE").format(
                 sql.Identifier("public", table)))
         cur.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
         for site in ("1", "2"):
@@ -218,7 +218,7 @@ def verify_restored_layout(conn):
                 cur.execute(sql.SQL("ALTER PARTITION {} OF INDEX {}@{} CONFIGURE ZONE "
                                     "USING num_replicas = 1, constraints = %s").format(
                     sql.Identifier(f"p_site{site}"), target, sql.Identifier(index)), (f"[+site={site}]",))
-                cur.execute(sql.SQL("SELECT {} FROM {} WHERE issue9_site = %s ORDER BY {} LIMIT 1").format(
+                cur.execute(sql.SQL("SELECT {} FROM {} WHERE placement_site = %s ORDER BY {} LIMIT 1").format(
                     keys, target, keys), (site,))
                 row = cur.fetchone()
                 if row is not None:

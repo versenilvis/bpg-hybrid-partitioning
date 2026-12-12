@@ -74,7 +74,7 @@ PY
                 # Thu câu SQL và tham số ở kết nối BenchBase, chỉ cho lượt chạy này.
                 formatter=SimpleFormatter
                 if [[ '${cmd}' == capture ]]; then formatter=XMLFormatter; fi
-                cat >/tmp/issue9-jdbc.properties <<PROPERTIES
+                cat >/tmp/tpcc-jdbc.properties <<PROPERTIES
 handlers=java.util.logging.FileHandler
 .level=OFF
 org.postgresql.level=FINEST
@@ -82,7 +82,7 @@ java.util.logging.FileHandler.level=FINEST
 java.util.logging.FileHandler.pattern=/tmp/crdb_out/jdbc.log
 java.util.logging.FileHandler.formatter=java.util.logging.\${formatter}
 PROPERTIES
-                java_opts+=(-Djava.util.logging.config.file=/tmp/issue9-jdbc.properties)
+                java_opts+=(-Djava.util.logging.config.file=/tmp/tpcc-jdbc.properties)
             fi
             java \"\${java_opts[@]}\" -jar '${jar}' -b tpcc -c /tmp/tpcc_crdb.xml -d /tmp/crdb_out/results ${action_flags} 2>&1 | tee /tmp/crdb_out/benchbase.log
         "
@@ -92,11 +92,11 @@ case "$cmd" in
     sample|capture|gateway)
         # Sinh một lượt giao dịch mới trên bản sao đã chia, dùng đúng các giao dịch BenchBase.
         database="${2:-}"
-        if [[ "$cmd" == gateway && "$database" =~ ^issue9_gateway_[a-z0-9_]+$ ]]; then
+        if [[ "$cmd" == gateway && "$database" =~ ^tpcc_gateway_[a-z0-9_]+$ ]]; then
             : "${TPCC_GATEWAY_HOST:?Cần địa chỉ PostgreSQL}" "${TPCC_GATEWAY_USER:?Cần user PostgreSQL}" \
                 "${TPCC_GATEWAY_PASSWORD:?Cần mật khẩu PostgreSQL}"
         elif [[ "$cmd" == gateway || ! "$database" =~ ^tpcc_initial_[a-z0-9_]+$ ]]; then
-            printf 'Usage: %s {sample|capture} tpcc_initial_<layout> hoặc gateway issue9_gateway_<layout>\n' "$0" >&2
+            printf 'Usage: %s {sample|capture} tpcc_initial_<layout> hoặc gateway tpcc_gateway_<layout>\n' "$0" >&2
             exit 1
         fi
         if [[ "$cmd" != gateway ]]; then
@@ -198,7 +198,7 @@ print(table)
 PY
         ;;
     *)
-        printf 'Usage: %s {load|restore|bench [bpg|algo5]|compare|sample tpcc_initial_<layout>|capture tpcc_initial_<db>|gateway issue9_gateway_<layout>}\n' "$0" >&2
+        printf 'Usage: %s {load|restore|bench [bpg|algo5]|compare|sample tpcc_initial_<layout>|capture tpcc_initial_<db>|gateway tpcc_gateway_<layout>}\n' "$0" >&2
         exit 1
         ;;
 esac
