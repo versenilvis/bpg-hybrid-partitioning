@@ -126,6 +126,23 @@ Thuật toán giảm chi phí giao dịch phân tán bằng di chuyển cụm đ
 
 ---
 
+## Thực nghiệm TPC-C trên hai máy
+
+TN1 phát lại cùng giao dịch BenchBase trên hai cách chia ban đầu. TN2 áp dụng cùng bước tối ưu cho cả hai cách chia rồi dùng BenchBase sinh giao dịch mới qua gateway PostgreSQL. [Phương pháp và kết quả TN1, TN2](docs/tpcc-partitioning-experiment.md)
+
+Các module `prepare_benchbase_tn1`, `place_initial_tpcc` và `replay_benchbase` chuẩn bị, triển khai và kiểm tra dữ liệu TN1. `optimize_benchbase` dùng dấu vết giao dịch từ bước phát lại để tạo phương án TN2. Script [benchbase_tn2.sh](src/scripts/benchbase_tn2.sh) triển khai từng phương án với lệnh `prepare`, phát lại để kiểm tra site với `trace` và đo hiệu năng với `bench-all`.
+
+Khi đã có snapshot TN2 tạo bằng phiên bản này và các tệp đối chiếu trong thư mục kết quả, có thể chuẩn bị các bản sao và chạy các lượt bấm giờ trên cụm thử nghiệm. Dùng `TPCC_RESULTS_DIR` để trỏ tới thư mục của lần đo.
+
+```bash
+export TPCC_RESULTS_DIR=src/result/tpcc_experiments
+bash src/scripts/benchbase_commit_samples.sh "$TPCC_RESULTS_DIR/benchbase-commits.jar"
+bash src/scripts/benchbase_tn2.sh bench-prepare-all
+bash src/scripts/benchbase_tn2.sh bench-all
+```
+
+Script dùng `CRDB_LOCAL_IP` trong `.env` để kết nối CockroachDB và container `ddbm-postgres-1` làm gateway. Tệp tổng hợp `tn2-verified-results.json` được tạo sau khi đối chiếu đủ 12 lượt với mẫu commit gốc.
+
 ## Tài liệu tham khảo
 
 [1] P. Niu, B. Ren, H. Wu, and X. Yao, "Modeling and optimization for massive data allocation in database," arXiv:2605.31002, Jun 2026
