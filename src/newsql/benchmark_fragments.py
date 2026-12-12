@@ -1,4 +1,4 @@
-"""Measure reads and numeric updates on fragments in a two-site CockroachDB cluster."""
+"""Đo giao dịch đọc và cập nhật cột số trên các mảnh của cụm CockroachDB hai site."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -26,6 +26,7 @@ def fragment_tables(schema):
 
 
 def read_placement(conn, schema):
+    """Ánh xạ mỗi cột của một dòng tới những site đang chứa cột đó."""
     with conn, conn.cursor() as cur:
         placement = {}
         for site, table in enumerate(fragment_tables(schema)):
@@ -78,6 +79,7 @@ def transaction_writes(tx):
 
 
 def route(keys, writes, placement):
+    """Ưu tiên đọc tại một site nếu đủ dữ liệu và ghi vào mọi bản sao của cột cần cập nhật."""
     local = set.intersection(*(placement[key] for key in keys)) if keys else set()
     requests = {}
     for key in keys:
@@ -151,6 +153,7 @@ def measure(dsn, schema, routes, clients, per_client):
             jitter = Random(worker_id)
 
             def transact(request):
+                # Đọc và ghi ở cả hai site trong cùng một giao dịch SQL.
                 reads, writes = request
                 for attempt in range(12):
                     try:
@@ -170,6 +173,7 @@ def measure(dsn, schema, routes, clients, per_client):
                         sleep(jitter.uniform(0, min(.25, .005 * 2 ** attempt)))
 
             try:
+                # Chia danh sách giao dịch lần lượt cho các client để cả hai layout nhận cùng workload.
                 requests = [routes[(worker_id + index * clients) % len(routes)]
                             for index in range(per_client)]
                 for request in requests[:5]:
@@ -294,6 +298,7 @@ def main():
                         runs[schema].append(measure(dsn, schema, routes[schema], clients,
                                                     args.transactions_per_client))
                     finally:
+                        # Bắt đầu lượt sau với cùng giá trị dữ liệu như lúc chưa chạy.
                         reset_writes(conn, schema, baselines[schema])
             for schema, samples in runs.items():
                 print(json.dumps({"schema": schema, "clients": clients, "runs": samples,
