@@ -1,5 +1,7 @@
 from __future__ import annotations
 import copy
+from functools import lru_cache
+from itertools import combinations, islice
 import networkx as nx
 try:
     from .partition_scheme import PartitionScheme
@@ -48,6 +50,36 @@ def _cut_weight(heat_graph: nx.Graph, partitions: dict[int, set[int]]) -> float:
         if w > 0 and not (owners.get(u, set()) & owners.get(v, set())):
             total += w
     return total
+
+
+def _cut_delta(graph, partitions, origin, target, *, replicate=False):
+    """Tính phần đổi của lát cắt từ các cạnh chạm nhóm đỉnh được chuyển."""
+    bits = {site: 1 << i for i, site in enumerate(partitions)}
+    masks = dict.fromkeys(graph, 0)
+    for site, vertices in partitions.items():
+        for vertex in vertices:
+            masks[vertex] |= bits[site]
+    removed = 0 if replicate else bits[origin]
+    changed = {vertex: (mask & ~removed) | bits[target] for vertex, mask in masks.items()}
+
+    @lru_cache(None)
+    def individual(vertex):
+        return sum(
+            max(0, data.get("weight", 0.0)) *
+            (bool(masks[vertex] & masks[other]) - bool(changed[vertex] & masks[other]))
+            for other, data in graph[vertex].items() if vertex != other
+        )
+
+    def group(vertices):
+        delta = sum(individual(vertex) for vertex in vertices)
+        for left, right in combinations(vertices, 2):
+            weight = (graph.get_edge_data(left, right) or {}).get("weight", 0.0)
+            if weight > 0:
+                delta += weight * (bool(changed[left] & masks[right]) + bool(masks[left] & changed[right])
+                                   - bool(masks[left] & masks[right]) - bool(changed[left] & changed[right]))
+        return delta
+
+    return group
 
 
 class FirstPartitioning(): # Algorithm 5
@@ -147,11 +179,13 @@ class FirstPartitioning(): # Algorithm 5
 
 
 class PartitioningUnbalancedGraph(): # Algorithm 3
-    def __init__(self, partition_scheme: PartitionScheme, site_num: int, workload_factor: float, hops: int = 2):
+    def __init__(self, partition_scheme: PartitionScheme, site_num: int, workload_factor: float, hops: int = 2,
+                 max_moves: int | None = None):
         self.partition_scheme = partition_scheme
         self.site_num = site_num
         self.workload_factor = workload_factor
         self.hops = hops # số hop tối đa khi xét di chuyển kèm hàng xóm (mặc định 2 theo bài báo)
+        self.max_moves = max_moves
 
     def getLoads(self, partition_scheme: PartitionScheme) -> dict[int, float]:
         return {
@@ -224,6 +258,7 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
         current_imbalance = imbalance(source_load) + imbalance(target_load)
         best_key = None
         best_group: list[int] = []
+        cut_delta = _cut_delta(graph, partitions, overloadPartition, underloadPartition)
         for level in _neighborhood_groups(graph, proeminent_tuple, self.hops):
             for group in level:
                 group = list(dict.fromkeys(group))
@@ -238,10 +273,7 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
                 new_imbalance = imbalance(new_source_load) + imbalance(new_target_load)
                 if new_source_load < minLoad and new_imbalance >= current_imbalance:
                     continue
-                trial = {pid: set(vs) for pid, vs in partitions.items()}
-                trial[overloadPartition].difference_update(group)
-                trial[underloadPartition].update(group)
-                key = (new_imbalance, _cut_weight(graph, trial), len(group))
+                key = (new_imbalance, cut_delta(group), len(group))
                 if best_key is None or key < best_key:
                     best_key = key
                     best_group = group
@@ -267,12 +299,14 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
         overloadedPartition = max(loads, key=lambda pid: (loads[pid], -pid))
         avgWorkload = sum(loads.values()) / len(G.partitions)
 
-        n = ()
+        moves = 0
         while loads[overloadedPartition] > (1 + self.workload_factor) * avgWorkload:
             """
             Chọn một vertex phù hợp để di chuyển từ partition có workload cao
             nhất sang thấp nhất.
             """
+            if self.max_moves is not None and moves >= self.max_moves:
+                return G
             n = self.mostProeminentTuple(G, overloadedPartition)
             if n is None:
                 break
@@ -280,6 +314,7 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
             relocate_bool = self.relocateTuple(G, n, underloadedPartition, overloadedPartition)
             if not relocate_bool:
                 break
+            moves += 1
 
             loads = self.getLoads(G)
             underloadedPartition = min(loads, key=lambda pid: (loads[pid], pid))
@@ -291,7 +326,7 @@ class PartitioningUnbalancedGraph(): # Algorithm 3
         underloadedPartition = min(loads, key=lambda pid: (loads[pid], pid))
         overloadedPartition = max(loads, key=lambda pid: (loads[pid], -pid))
 
-        if (loads[overloadedPartition] > (1 + self.workload_factor) * avgWorkload or loads[underloadedPartition] < (1-self.workload_factor) * avgWorkload):
+        if self.max_moves is None and (loads[overloadedPartition] > (1 + self.workload_factor) * avgWorkload or loads[underloadedPartition] < (1-self.workload_factor) * avgWorkload):
             G = PartitioningUnbalancedGraph(G, self.site_num, self.workload_factor, self.hops).run(recursion_depth=recursion_depth-1)
 
         return G
@@ -300,10 +335,12 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
     """
     Giảm giao dịch phân tán.
     """
-    def __init__(self, partition_scheme: PartitionScheme, workload_factor: float, depth_search: int = 2):
+    def __init__(self, partition_scheme: PartitionScheme, workload_factor: float, depth_search: int = 2,
+                 max_edges: int | None = None):
         self.partition_scheme = partition_scheme
         self.workload_factor = workload_factor
         self.depth_search = depth_search
+        self.max_edges = max_edges
 
     def criticalEdges(self, partition_scheme: PartitionScheme) -> list[tuple[int, int, float]]:
         """
@@ -382,13 +419,7 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
 
     def calculateMinimumCut(self, partition_scheme: PartitionScheme) -> float:
         """Trả về tổng trọng số các cạnh nối giữa các partition."""
-        critical_edges = self.criticalEdges(partition_scheme)
-        total_weight = 0.0
-
-        for u, v, weight in critical_edges:
-            total_weight += weight
-
-        return total_weight
+        return _cut_weight(partition_scheme.heat_graph, partition_scheme.partitions)
 
     def updateMinCut(self, partition_scheme: PartitionScheme, vertex_groups, origin_partition: int, target_partition: int):
         """
@@ -399,22 +430,24 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
         minimal_cut = float("inf")
         best_vertices = []
         source_vertices = partition_scheme.partitions[origin_partition]
+        partitions = partition_scheme.partitions
+        target_vertices = partitions[target_partition]
+        graph = partition_scheme.heat_graph
+        loads = {site: sum(graph.nodes[v]["weight"] for v in members) for site, members in partitions.items()}
+        limit = (1 + self.workload_factor) * sum(data["weight"] for _, data in graph.nodes(data=True)) / len(partitions)
+        baseline = self.calculateMinimumCut(partition_scheme)
+        delta = _cut_delta(graph, partitions, origin_partition, target_partition)
         for vertices in vertex_groups:
             vertices = list(vertices)
             if not set(vertices).issubset(source_vertices):
                 continue
-            trial_scheme = PartitionScheme(
-                partition_scheme.heat_graph,
-                {pid: set(vs) for pid, vs in partition_scheme.partitions.items()},
-            )
-            trial_scheme = self.migrateTuple(trial_scheme, vertices, origin_partition, target_partition)
-
-            # Kiểm tra cân bằng tải của trial_scheme
-            if not self.checkBalance(trial_scheme):
+            source_load = loads[origin_partition] - sum(graph.nodes[v]["weight"] for v in vertices)
+            target_load = loads[target_partition] + sum(graph.nodes[v]["weight"] for v in vertices if v not in target_vertices)
+            if max(source_load, target_load) > limit or any(
+                load > limit for site, load in loads.items() if site not in (origin_partition, target_partition)
+            ):
                 continue
-
-            # Nếu hợp lệ, tính tổng trọng số cạnh cắt rồi so sánh với kết quả tốt nhất
-            cut = self.calculateMinimumCut(trial_scheme)
+            cut = baseline + delta(vertices)
             if cut < minimal_cut:
                 minimal_cut = cut
                 best_vertices = vertices
@@ -510,10 +543,16 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
         ]
 
         best_key = None
-        best_scheme = None
+        best_group = None
+        baseline = self.calculateMinimumCut(partition_scheme)
+        limit = (1 + self.workload_factor) * sum(data["weight"] for _, data in graph.nodes(data=True)) / len(partitions)
+        loads = {site: sum(graph.nodes[v]["weight"] for v in members) for site, members in partitions.items()}
         for (vertex, source_partition, target_partition), levels in zip(directions, levels_by_direction):
             source = partitions.get(source_partition, set())
             target = partitions.get(target_partition, set())
+            if any(load > limit for load in loads.values()):
+                continue
+            delta = _cut_delta(graph, partitions, source_partition, target_partition, replicate=True)
             for level in levels:
                 for group in level:
                     group = list(dict.fromkeys(group))
@@ -521,23 +560,21 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
                     if any(n not in source or n in target for n in neighbors):
                         continue
 
-                    trial_scheme = PartitionScheme(
-                        graph,
-                        {pid: set(vs) for pid, vs in partitions.items()},
-                    )
-                    for v in group:
-                        self.createReplication(trial_scheme, v, target_partition)
-                    if not self.checkBalance(trial_scheme):
+                    if loads[target_partition] + sum(graph.nodes[v]["weight"] for v in group if v not in target) > limit:
                         continue
-                    if not self.checkMinPartition(partition_scheme, trial_scheme):
+                    cut = baseline + delta(group)
+                    if cut >= baseline:
                         continue
-
-                    key = (self.calculateMinimumCut(trial_scheme), len(group))
+                    key = (cut, len(group))
                     if best_key is None or key < best_key:
                         best_key = key
-                        best_scheme = trial_scheme
-        if best_scheme is not None:
-            return best_scheme
+                        best_group = (target_partition, group)
+        if best_group is not None:
+            target, group = best_group
+            trial = PartitionScheme(graph, {pid: set(vs) for pid, vs in partitions.items()})
+            for vertex in group:
+                self.createReplication(trial, vertex, target)
+            return trial
 
         # Không tìm được phương án hợp lệ
         return partition_scheme
@@ -551,7 +588,7 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
             key=lambda edge: edge[2],
             reverse=True
         )
-        for ce in criticalEdges:
+        for ce in islice(criticalEdges, self.max_edges):
             u, v, weight = ce
 
             origin_partition = next(
@@ -584,12 +621,15 @@ class PartitioningMinimumCutGraph(): # Algorithm 4
 
 
 class Partitioning(): # Algorithm 2
-    def __init__(self, partition_scheme: PartitionScheme, site_num: int, workload_factor: float, distributed_percentage: float = 0.02, use_bpg: bool = False):
+    def __init__(self, partition_scheme: PartitionScheme, site_num: int, workload_factor: float, distributed_percentage: float = 0.02, use_bpg: bool = False,
+                 *, search_hops: int = 2, optimization_steps: int | None = None):
         self.partition_scheme = partition_scheme
         self.site_num = site_num
         self.workload_factor = workload_factor
         self.distributed_percentage = distributed_percentage
         self.use_bpg = use_bpg
+        self.search_hops = search_hops
+        self.optimization_steps = optimization_steps
 
     def getLoads(self, partition_scheme: PartitionScheme):
         loads = [
@@ -624,7 +664,11 @@ class Partitioning(): # Algorithm 2
                 for pid, load in zip(G.partitions, loads)
             )
             print(f"Đang cân bằng tải: {load_details}. Mỗi giao dịch tính 1 lượt cho mỗi block khác nhau được truy cập.", flush=True)
-            G = PartitioningUnbalancedGraph(G, self.site_num, self.workload_factor).run()
+            if self.optimization_steps is None:
+                G = PartitioningUnbalancedGraph(G, self.site_num, self.workload_factor).run()
+            else:
+                G = PartitioningUnbalancedGraph(G, self.site_num, self.workload_factor, self.search_hops,
+                                                self.optimization_steps).run()
 
         """
         Tổng trọng số weight của tất cả các cạnh nối giữa 2
@@ -635,7 +679,11 @@ class Partitioning(): # Algorithm 2
         criticalEdgesLoad = self.getCriticalEdgesLoad(G)
         if criticalEdgesLoad > self.distributed_percentage * sum(loads):
             print(f"Đang tối ưu lát cắt (trọng số hiện tại: {criticalEdgesLoad})...", flush=True)
-            G = PartitioningMinimumCutGraph(G, self.workload_factor).run() # algorithm 4
+            if self.optimization_steps is None:
+                G = PartitioningMinimumCutGraph(G, self.workload_factor).run()
+            else:
+                G = PartitioningMinimumCutGraph(G, self.workload_factor, self.search_hops,
+                                                self.optimization_steps).run()
 
         if len(G.partitions) == 1:
             if self.use_bpg:
@@ -650,6 +698,8 @@ class Partitioning(): # Algorithm 2
                 G = FirstPartitioning(G, self.site_num).run()
 
         if G.partitions != self.partition_scheme.partitions or len(G.partitions) != self.site_num:
-            G = Partitioning(G, self.site_num, self.workload_factor, self.distributed_percentage, self.use_bpg).run(recursion_depth=recursion_depth - 1)
+            G = Partitioning(G, self.site_num, self.workload_factor, self.distributed_percentage, self.use_bpg,
+                             search_hops=self.search_hops, optimization_steps=self.optimization_steps
+                             ).run(recursion_depth=recursion_depth - 1)
 
         return G

@@ -126,40 +126,22 @@ Thuật toán giảm chi phí giao dịch phân tán bằng di chuyển cụm đ
 
 ---
 
-## Chạy thử workload qua fragment
+## Thực nghiệm TPC-C trên hai máy
 
-Đặt `TN2_DSN` trỏ tới database thử nghiệm có hai layout đã triển khai từ cùng snapshot. Mỗi layout nằm trong một schema, với bảng `site_1` và `site_2` trên hai node tương ứng. File JSON gồm danh sách giao dịch. Mỗi giao dịch có `ops`, mỗi thao tác có `table`, `tuple_id`, `attrs` để đọc và/hoặc `add` để cộng vào cột số.
+TN1 phát lại cùng giao dịch BenchBase trên hai cách chia ban đầu. TN2 áp dụng cùng bước tối ưu cho cả hai cách chia rồi dùng BenchBase sinh giao dịch mới qua gateway PostgreSQL. [Phương pháp và kết quả TN1, TN2](docs/issue9-thuc-nghiem.md)
 
-```json
-[
-  {
-    "ops": [
-      {"table": "warehouse", "tuple_id": 1, "attrs": ["w_tax"]},
-      {"table": "warehouse", "tuple_id": 2, "add": {"w_ytd": "1.00"}}
-    ]
-  }
-]
-```
+Các module `prepare_benchbase_tn1`, `place_initial_tpcc` và `replay_benchbase` chuẩn bị, triển khai và kiểm tra dữ liệu TN1. `optimize_benchbase` dùng dấu vết giao dịch từ bước phát lại để tạo phương án TN2. Script [issue9_tn2.sh](src/scripts/issue9_tn2.sh) triển khai từng phương án với lệnh `prepare`, phát lại để kiểm tra site với `trace` và đo hiệu năng với `bench-all`.
+
+Khi đã có snapshot TN2 và các tệp đối chiếu trong thư mục kết quả, có thể chuẩn bị các bản sao và chạy các lượt bấm giờ trên cụm thử nghiệm. Dùng `ISSUE9_OUTPUT` để trỏ tới thư mục của lần đo.
 
 ```bash
-python -m src.newsql.benchmark_fragments \
-  --deployed newsql_final bpg_final --workload transactions.json --clients 4 16
+export ISSUE9_OUTPUT=src/result/issue9/final
+bash src/scripts/benchbase_commit_samples.sh "$ISSUE9_OUTPUT/benchbase-commits.jar"
+bash src/scripts/issue9_tn2.sh bench-prepare-all
+bash src/scripts/issue9_tn2.sh bench-all
 ```
 
-Runner kiểm tra đủ dữ liệu cho workload trên cả hai layout và xác nhận vị trí replica trước khi đo. Nó khôi phục các mảnh đã ghi giữa các lượt, tính thời gian retry vào p95 của các giao dịch commit và báo riêng số giao dịch hết lượt retry. Workload JSON hỗ trợ đọc và cập nhật cộng hoặc trừ số trên các hàng có sẵn. BenchBase TPC-C đầy đủ cần thêm xử lý cho insert, delete và truy vấn theo khoảng.
-
-Để dựng hai layout và chạy TN1 rồi TN2 cho workload kiểm soát trên dữ liệu TPC-C, dùng cùng `TN2_DSN` trỏ tới bản sao thử nghiệm có hai warehouse.
-
-```bash
-python -m src.newsql.run_experiment \
-  --train src/result/<training-run>/postgres.log --output /tmp/issue9 \
-  --prefix issue9_final --profile balanced
-python -m src.newsql.benchmark_fragments \
-  --deployed issue9_final_newsql issue9_final_bpg \
-  --workload /tmp/issue9/workload.json --clients 4 16 --transactions-per-client 45
-```
-
-TN1 dùng log huấn luyện để dựng BPG trên datablock ngang và Algorithm 5 trên heat graph. Với trường chưa có site trong layout, cả hai nhánh dùng site của warehouse. Chương trình tạo 100 giao dịch để tối ưu và 180 giao dịch độc lập để đánh giá. Profile `remote-heavy` tăng tỷ lệ chọn khách ở warehouse khác từ 15% lên 60%. Hai layout đều được kiểm tra theo cùng giới hạn số trường mỗi site và số bản sao trước khi triển khai. Kết quả áp dụng cho workload kiểm soát này, gồm đọc và cập nhật trên `warehouse`, `district` và `customer`.
+Script dùng `CRDB_LOCAL_IP` trong `.env` để kết nối CockroachDB và container `ddbm-postgres-1` làm gateway. Tệp tổng hợp `tn2-verified-results.json` được tạo sau khi đối chiếu đủ 12 lượt với mẫu commit gốc.
 
 ## Tài liệu tham khảo
 
