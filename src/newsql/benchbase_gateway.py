@@ -17,8 +17,8 @@ def bridge_table(cur, table, columns, fragment_schema, *, trace_routes=False):
     keys = TABLES[table]
     parts = [sql.Identifier(fragment_schema, f"site_{site}") for site in (1, 2)]
     ids = sql.SQL(", ").join(map(sql.Identifier, columns))
-    source_route = sql.SQL(" WHERE public.issue9_mark(source.issue9_site)") if trace_routes else sql.SQL("")
-    new_route = sql.SQL("PERFORM public.issue9_mark(CASE WHEN NEW.{} % 2 = 0 THEN 2 ELSE 1 END);").format(
+    source_route = sql.SQL(" WHERE public.record_accessed_site(source.placement_site)") if trace_routes else sql.SQL("")
+    new_route = sql.SQL("PERFORM public.record_accessed_site(CASE WHEN NEW.{} % 2 = 0 THEN 2 ELSE 1 END);").format(
         sql.Identifier(keys[0])) if trace_routes else sql.SQL("")
     if table == "history":
         # BenchBase chỉ thêm history. Không có cột history nào được tối ưu riêng.
@@ -27,14 +27,14 @@ def bridge_table(cur, table, columns, fragment_schema, *, trace_routes=False):
         if trace_routes:
             values = sql.SQL(", ").join(sql.SQL("NEW.{}").format(sql.Identifier(col)) for col in columns)
             cur.execute(sql.SQL("""
-                CREATE FUNCTION public.issue9_history() RETURNS trigger LANGUAGE plpgsql AS $bridge$
+                CREATE FUNCTION public.insert_and_trace_history() RETURNS trigger LANGUAGE plpgsql AS $bridge$
                 BEGIN
-                    PERFORM public.issue9_mark(CASE WHEN NEW.h_w_id % 2 = 0 THEN 2 ELSE 1 END);
+                    PERFORM public.record_accessed_site(CASE WHEN NEW.h_w_id % 2 = 0 THEN 2 ELSE 1 END);
                     INSERT INTO {} ({}) VALUES ({});
                     RETURN NEW;
                 END $bridge$;
-                CREATE TRIGGER issue9_write INSTEAD OF INSERT ON {} FOR EACH ROW
-                    EXECUTE FUNCTION public.issue9_history();
+                CREATE TRIGGER dispatch_tpcc_write INSTEAD OF INSERT ON {} FOR EACH ROW
+                    EXECUTE FUNCTION public.insert_and_trace_history();
             """).format(base, ids, values, view))
         return
 
@@ -47,10 +47,10 @@ def bridge_table(cur, table, columns, fragment_schema, *, trace_routes=False):
         sql.Identifier("merged" if col in fragmented_columns else "source", col) for col in columns
     )
     lookups = []
-    site_mark = [sql.SQL("PERFORM public.issue9_mark({});").format(sql.Literal(site))
+    site_mark = [sql.SQL("PERFORM public.record_accessed_site({});").format(sql.Literal(site))
                  if trace_routes else sql.SQL("") for site in (1, 2)]
     for site, part in enumerate(parts, 1):
-        route = sql.SQL(" AND public.issue9_mark({})").format(sql.Literal(site)) if trace_routes else sql.SQL("")
+        route = sql.SQL(" AND public.record_accessed_site({})").format(sql.Literal(site)) if trace_routes else sql.SQL("")
         lookups.append(sql.SQL("""
             CASE WHEN EXISTS (SELECT 1 FROM tpcc_source.fragment_routes
                 WHERE site = {} AND source_table = {} AND tuple_key = {} AND serves_reads)
@@ -72,7 +72,7 @@ def bridge_table(cur, table, columns, fragment_schema, *, trace_routes=False):
         cur.execute(sql.SQL("CREATE OR REPLACE VIEW {} AS SELECT {} FROM {} AS source{}")
                     .format(view, ids, base, source_route))
 
-    function = sql.Identifier("public", f"issue9_dispatch_{table}")
+    function = sql.Identifier("public", f"dispatch_{table}_write")
     cold_columns = sql.SQL(", ").join(sql.Identifier("replacement", col) for col in columns)
     key_unchanged = sql.SQL(" AND ").join(
         sql.SQL("NEW.{0} IS NOT DISTINCT FROM OLD.{0}").format(sql.Identifier(key)) for key in keys
@@ -150,7 +150,7 @@ def bridge_table(cur, table, columns, fragment_schema, *, trace_routes=False):
                 parts[0], sql.Literal(table), parts[1], sql.Literal(table),
                 sql.Literal(f"UPDATE {base.as_string(cur)} AS target SET "),
                 sql.Literal(" WHERE " + match.as_string(cur).replace("OLD.", "($2)."))))
-    cur.execute(sql.SQL("CREATE OR REPLACE TRIGGER issue9_write INSTEAD OF INSERT OR UPDATE OR DELETE ON {} "
+    cur.execute(sql.SQL("CREATE OR REPLACE TRIGGER dispatch_tpcc_write INSTEAD OF INSERT OR UPDATE OR DELETE ON {} "
                         "FOR EACH ROW EXECUTE FUNCTION {}()").format(view, function))
 
 
@@ -165,36 +165,36 @@ def main():
     with closing(psycopg2.connect(os.environ["TN2_GATEWAY_DSN"])) as conn, conn, conn.cursor() as cur:
         cur.execute("SELECT current_database()")
         db, = cur.fetchone()
-        if not db.startswith("issue9_gateway_"):
-            cli.error("Dùng một database PostgreSQL mới có tên bắt đầu bằng issue9_gateway_")
+        if not db.startswith("tpcc_gateway_"):
+            cli.error("Dùng một database PostgreSQL mới có tên bắt đầu bằng tpcc_gateway_")
         cur.execute("CREATE EXTENSION IF NOT EXISTS postgres_fdw")
-        cur.execute(sql.SQL("CREATE SERVER issue9_data FOREIGN DATA WRAPPER postgres_fdw "
+        cur.execute(sql.SQL("CREATE SERVER tpcc_data FOREIGN DATA WRAPPER postgres_fdw "
                             "OPTIONS (host {}, port {}, dbname {}, sslmode 'disable')").format(
                                 sql.Literal(target["host"]), sql.Literal(target.get("port", "26257")),
                                 sql.Literal(target["dbname"])))
-        cur.execute("CREATE USER MAPPING FOR CURRENT_USER SERVER issue9_data OPTIONS (user 'root')")
+        cur.execute("CREATE USER MAPPING FOR CURRENT_USER SERVER tpcc_data OPTIONS (user 'root')")
         cur.execute("CREATE SCHEMA tpcc_source")
         if args.trace_routes:
             cur.execute("""
-                CREATE FUNCTION public.issue9_mark(site bigint) RETURNS boolean LANGUAGE plpgsql VOLATILE AS $mark$
+                CREATE FUNCTION public.record_accessed_site(site bigint) RETURNS boolean LANGUAGE plpgsql VOLATILE AS $mark$
                 BEGIN
                     IF site NOT IN (1, 2) OR site IS NULL THEN
                         RAISE EXCEPTION 'Không xác định được site dữ liệu: %', site;
                     END IF;
-                    PERFORM set_config('issue9.sites',
-                        (COALESCE(NULLIF(current_setting('issue9.sites', true), ''), '0')::int | site::int)::text,
+                    PERFORM set_config('tpcc.accessed_sites',
+                        (COALESCE(NULLIF(current_setting('tpcc.accessed_sites', true), ''), '0')::int | site::int)::text,
                         true);
                     RETURN true;
                 END $mark$;
             """)
-        cur.execute(sql.SQL("IMPORT FOREIGN SCHEMA public LIMIT TO ({}) FROM SERVER issue9_data INTO tpcc_source").format(
+        cur.execute(sql.SQL("IMPORT FOREIGN SCHEMA public LIMIT TO ({}) FROM SERVER tpcc_data INTO tpcc_source").format(
             sql.SQL(", ").join(map(sql.Identifier, TABLES)),
         ))
         fragment_schema = sql.Identifier(args.fragments)
         cur.execute(sql.SQL("CREATE SCHEMA {}").format(fragment_schema))
         for site in ("site_1", "site_2"):
             cur.execute(sql.SQL("CREATE FOREIGN TABLE {} (source_table text, tuple_key text, attrs jsonb) "
-                                "SERVER issue9_data OPTIONS (schema_name {}, table_name {})").format(
+                                "SERVER tpcc_data OPTIONS (schema_name {}, table_name {})").format(
                 sql.Identifier(args.fragments, site), sql.Literal(args.fragments), sql.Literal(site)))
         cur.execute("CREATE TABLE tpcc_source.fragment_routes (site integer, source_table text, tuple_key text, "
                     "attrs text[], serves_reads boolean DEFAULT true, PRIMARY KEY (site, source_table, tuple_key))")
@@ -213,7 +213,7 @@ def main():
         """)
         for table in TABLES:
             cur.execute("SELECT column_name FROM information_schema.columns WHERE table_schema = 'tpcc_source' "
-                        "AND table_name = %s AND column_name NOT IN ('issue9_site', 'rowid') "
+                        "AND table_name = %s AND column_name NOT IN ('placement_site', 'rowid') "
                         "ORDER BY ordinal_position", (table,))
             bridge_table(cur, table, [name for name, in cur], args.fragments, trace_routes=args.trace_routes)
         print(f"Đã tạo các bảng nhìn BenchBase trong {db}.")

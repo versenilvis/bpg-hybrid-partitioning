@@ -51,19 +51,19 @@ def main():
     if len(reference) != len(transactions) - args.tune_prefix:
         cli.error("Hai lượt phát lại phải dùng cùng số giao dịch")
     with closing(psycopg2.connect(os.environ["TN2_GATEWAY_DSN"])) as conn, conn.cursor() as cur:
-        cur.execute("SELECT current_database(), to_regprocedure('public.issue9_mark(bigint)')")
+        cur.execute("SELECT current_database(), to_regprocedure('public.record_accessed_site(bigint)')")
         db, mark_function = cur.fetchone()
-        if not db.startswith("issue9_gateway_trace_") or mark_function is None:
+        if not db.startswith("tpcc_gateway_trace_") or mark_function is None:
             raise ValueError("Cần gateway riêng cho lượt đếm site")
         conn.rollback()
         with conn:
             cur.execute("""
-                CREATE TABLE IF NOT EXISTS public.issue9_trace_progress (
+                CREATE TABLE IF NOT EXISTS public.tpcc_replay_progress (
                     ordinal integer PRIMARY KEY, mask integer NOT NULL CHECK (mask BETWEEN 1 AND 3),
                     fingerprint text NOT NULL
                 )
             """)
-            cur.execute("SELECT ordinal, mask, fingerprint FROM public.issue9_trace_progress ORDER BY ordinal")
+            cur.execute("SELECT ordinal, mask, fingerprint FROM public.tpcc_replay_progress ORDER BY ordinal")
             progress = cur.fetchall()
         if len(progress) > len(reference) or any(
             ordinal != i or source != fingerprint for i, (ordinal, _, source) in enumerate(progress, 1)
@@ -77,7 +77,7 @@ def main():
                 continue
             try:
                 with conn:
-                    cur.execute("SET LOCAL issue9.sites TO '0'")
+                    cur.execute("SET LOCAL tpcc.accessed_sites TO '0'")
                     cur.execute("SET LOCAL statement_timeout TO '45s'")
                     statement_digests = []
                     queries = [gateway_sql(statement, stock_template) for statement in transaction]
@@ -88,11 +88,11 @@ def main():
                             zip(statement_digests, expected.get("statement_results", [])), 1
                         ) if actual != original]
                         raise RuntimeError(f"Kết quả giao dịch {number} khác ở câu SQL {differing or 'chưa xác định'}")
-                    cur.execute("SELECT current_setting('issue9.sites')::int")
+                    cur.execute("SELECT current_setting('tpcc.accessed_sites')::int")
                     mask, = cur.fetchone()
                     if mask not in (1, 2, 3):
                         raise RuntimeError(f"Không ghi được site của giao dịch {number}")
-                    cur.execute("INSERT INTO public.issue9_trace_progress VALUES (%s, %s, %s)",
+                    cur.execute("INSERT INTO public.tpcc_replay_progress VALUES (%s, %s, %s)",
                                 (number, mask, fingerprint))
                 results.append([site for site in (1, 2) if mask & site])
                 if number % 20 == 0:

@@ -4,7 +4,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 source .env
 mode="${1:?Cần prepare, trace hoặc bench}"
-out="${ISSUE9_OUTPUT:-src/result/issue9/final}"
+out="${TPCC_RESULTS_DIR:-src/result/tpcc_experiments}"
 if [[ "$mode" == bench-prepare-all ]]; then
     # Khôi phục các bản sao song song trước khi bắt đầu phần đo có bấm giờ.
     exec 9>"$out/tn2-timed.lock"
@@ -79,7 +79,7 @@ layout="${2:?Cần newsql hoặc bpg}"
 crdb="postgresql://root@${CRDB_LOCAL_IP:?}:26257"
 db_admin="$crdb/defaultdb?sslmode=disable"
 template="tpcc_initial_tn2_final_$layout"
-snapshot="nodelocal://1/issue9_final_tn2_$layout"
+snapshot="nodelocal://1/tpcc_tn2_$layout"
 
 restore() {
     local receipt="$out/restore-$3.txt"
@@ -111,7 +111,7 @@ gateway() {
     docker exec ddbm-postgres-1 sh -c 'createdb -U "$POSTGRES_USER" "$1"' sh "$1"
     gateway_env "$1"
     shift
-    python -B -m src.newsql.benchbase_gateway --fragments issue9_fragments "$@"
+    python -B -m src.newsql.benchbase_gateway --fragments tpcc_fragments "$@"
 }
 
 case "$mode" in
@@ -141,7 +141,7 @@ SQL
             db="${template}_trace$suffix"
             restore "$template" "$snapshot" "$db"
         fi
-        traced="issue9_gateway_trace_final_$layout$suffix"
+        traced="tpcc_gateway_trace_$layout$suffix"
         marker="$out/$db-used"
         if [[ -e "$marker" ]]; then
             [[ "$(cat "$marker")" == checkpoint-v1 ]]
@@ -166,7 +166,7 @@ SQL
         [[ "$attempt" =~ ^[1-9][0-9]*$ ]]
         suffix=""
         if [[ "$attempt" != 1 ]]; then suffix="_a$attempt"; fi
-        db="issue9_gateway_final_$trial$suffix"
+        db="tpcc_gateway_benchmark_$trial$suffix"
         marker="$out/tn2-$trial$suffix-prepared"
         if [[ "$mode" == bench-prepare ]]; then
             exec 8>"$marker.lock"
