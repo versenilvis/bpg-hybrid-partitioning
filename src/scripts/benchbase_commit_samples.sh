@@ -7,7 +7,7 @@ repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 source="$repo_root/src/benchbase-tpcc/src/main/java/com/oltpbenchmark/api/Worker.java"
 tpcc_source="$repo_root/src/benchbase-tpcc/src/main/java/com/oltpbenchmark/benchmarks/tpcc/TPCCWorker.java"
 stock_source="$repo_root/src/benchbase-tpcc/src/main/java/com/oltpbenchmark/benchmarks/tpcc/procedures/StockLevel.java"
-stock_sql="$repo_root/src/newsql/stock_level_gateway.sql"
+stock_sql="$repo_root/src/experiments/stock_level_gateway.sql"
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 

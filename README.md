@@ -130,7 +130,7 @@ Thuật toán giảm chi phí giao dịch phân tán bằng di chuyển cụm đ
 
 TN1 phát lại cùng giao dịch BenchBase trên hai cách chia ban đầu. TN2 áp dụng cùng bước tối ưu cho cả hai cách chia rồi dùng BenchBase sinh giao dịch mới qua gateway PostgreSQL. [Phương pháp và kết quả TN1, TN2](docs/tpcc-partitioning-experiment.md)
 
-Các module `prepare_benchbase_tn1`, `place_initial_tpcc` và `replay_benchbase` chuẩn bị, triển khai và kiểm tra dữ liệu TN1. `optimize_benchbase` dùng dấu vết giao dịch từ bước phát lại để tạo phương án TN2. Script [benchbase_tn2.sh](src/scripts/benchbase_tn2.sh) triển khai từng phương án với lệnh `prepare`, phát lại để kiểm tra site với `trace` và đo hiệu năng với `bench-all`.
+Các module đo TPC-C nằm trong [src/experiments](src/experiments) và dùng thuật toán từ `src/newsql` và `src/BPG`. `prepare_benchbase_tn1`, `place_initial_tpcc` và `replay_benchbase` chuẩn bị, triển khai và kiểm tra dữ liệu TN1. `optimize_benchbase` dùng dấu vết giao dịch từ bước phát lại để tạo phương án TN2. Script [benchbase_tn2.sh](src/scripts/benchbase_tn2.sh) triển khai từng phương án với lệnh `prepare`, phát lại để kiểm tra site với `trace` và đo hiệu năng với `bench-all`.
 
 Khi đã có snapshot TN2 tạo bằng phiên bản này và các tệp đối chiếu trong thư mục kết quả, có thể chuẩn bị các bản sao và chạy các lượt bấm giờ trên cụm thử nghiệm. Dùng `TPCC_RESULTS_DIR` để trỏ tới thư mục của lần đo.
 
