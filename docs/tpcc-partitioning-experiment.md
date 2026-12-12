@@ -4,15 +4,19 @@ Cả hai pipeline chạy trên cùng dữ liệu TPC-C có hai warehouse. Site 1
 
 ## Luồng dữ liệu và giao dịch
 
-1. BenchBase sinh 20 giao dịch để dựng cách chia ban đầu. **BPG thay thế** dùng BPG để gán các mảnh ngang vào hai site. **Thuần NewSQL** dùng Algorithm 5. Mỗi site giữ các phần dữ liệu được gán cho nó.
+1. BenchBase sinh 20 giao dịch để dựng cách chia ban đầu. **BPG thay thế** dùng BPG để gán các mảnh ngang vào hai site. **Thuần NewSQL** dùng Algorithm 5. Tại bước **Hợp lại** trong sơ đồ, các mảnh được gán cho cùng một máy được nạp vào các bảng của site đó. Máy chính và VPS giữ phần dữ liệu tương ứng.
 2. **TN1** đo ngay sau khi chia. Sau đó cả hai pipeline dùng chung 16 giao dịch riêng và Algorithms 2–4 của NewSQL để quyết định cột nào giữ nguyên, chuyển máy hoặc sao chép.
-3. Trong phần đo hiệu năng **TN2**, các client BenchBase sinh giao dịch TPC-C mới theo cùng cấu hình và cùng seed ở mỗi cặp lượt. Chúng gửi SQL đến gateway PostgreSQL. Gateway tìm dữ liệu trên hai site CockroachDB, ghép các cột khi đọc và cập nhật các bản sao khi ghi.
+3. Sau khi các mảnh đã được nạp, client mới chạy giao dịch. Ở **TN1**, hệ thống phát lại SQL qua CockroachDB trên dữ liệu vừa chia. Khi đo hiệu năng **TN2**, client BenchBase sinh giao dịch TPC-C mới theo cùng cấu hình và cùng seed ở mỗi cặp lượt, rồi gửi SQL đến gateway PostgreSQL.
 
-Ví dụ, một giao dịch thanh toán có thể cần cập nhật warehouse ở máy chính và khách hàng ở VPS. BenchBase gửi giao dịch như bình thường, còn vị trí dữ liệu quyết định gateway phải truy cập một hay hai máy.
+**Một giao dịch chạy qua gateway thế nào?** BenchBase vẫn truy vấn các bảng TPC-C quen thuộc. Khi đọc một dòng, gateway dùng khóa của dòng để lấy phần dữ liệu gốc và tra các mảnh cần đọc. Nếu các cột nằm trên hai máy, gateway ghép chúng thành một dòng để trả về cho BenchBase. Khi cập nhật, gateway ghi các cột thay đổi vào đúng nơi lưu và cập nhật mọi bản sao của cột đó.
+
+Ví dụ, nếu dòng khách hàng nằm ở máy chính còn cột số dư đã chuyển sang VPS, gateway lấy phần dòng gốc ở máy chính và số dư ở VPS. Khi giao dịch thanh toán cập nhật số dư, gateway ghi giá trị mới ở VPS và cập nhật bản sao nếu có.
 
 ## TN1 · Đo sau khi chia ban đầu
 
-Phát lại cùng 119 giao dịch kiểm thử riêng trên hai cách chia. Đọc dấu vết truy cập của CockroachDB để xác định từng giao dịch chạm dữ liệu ở site nào. Một giao dịch chạm cả hai site được tính một lần. Kết quả SQL khớp ở cả 119 giao dịch.
+Hai lượt ghi log BenchBase thu được 36 và 99 giao dịch đã commit. Dành 16 giao dịch đầu cho bước tối ưu, còn lại **119 giao dịch kiểm thử**. Cả hai pipeline phát lại cùng 119 giao dịch để so sánh.
+
+Đọc dấu vết truy cập của CockroachDB để xác định từng giao dịch chạm dữ liệu ở site nào. Một giao dịch chạm cả hai site được tính một lần. Kết quả SQL khớp ở cả 119 giao dịch.
 
 | Pipeline | Giao dịch liên máy | Tỷ lệ |
 |---|---:|---:|
@@ -32,6 +36,7 @@ Triển khai lần lượt hai phương án sau tối ưu. Phát lại cùng 119
 
 ## Chú ý
 
+- 119 là số giao dịch còn lại trong log của đợt này. Chênh lệch 2 giao dịch ở TN1 cần được kiểm tra thêm trên các tập giao dịch lớn hơn.
 - Ở TN1, Thuần NewSQL gán trực tiếp 448 dòng từ log ban đầu. Các dòng còn lại được chia theo khóa warehouse hoặc mã mặt hàng.
 - TN1 đếm site từ dấu vết CockroachDB, còn TN2 đếm theo định tuyến của gateway. Ưu tiên so sánh hai pipeline trong cùng một thí nghiệm.
 - Ở mức 16 client, BPG chỉ có 5–8 giao dịch commit mỗi lượt. Với số mẫu đó, p95 là độ trễ của giao dịch chậm nhất trong lượt. Độ trễ TN2 bao gồm thời gian qua gateway.

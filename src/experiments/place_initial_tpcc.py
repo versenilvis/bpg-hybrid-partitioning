@@ -18,8 +18,8 @@ from psycopg2.extras import execute_values
 
 from ..BPG.run_bpg import run_bpg
 from ..min_term.com_min import observed_tables
-from .partitioning import FirstPartitioning
-from .run_partitioning import PartitioningPipeline
+from ..newsql.partitioning import FirstPartitioning
+from ..newsql.run_partitioning import PartitioningPipeline
 
 
 # Thứ tự khóa khớp với schema xuất từ BenchBase. History dùng rowid của CockroachDB.

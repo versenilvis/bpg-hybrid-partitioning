@@ -63,7 +63,7 @@ import json
 from pathlib import Path
 import sys
 
-from src.newsql.benchbase_results import summarize
+from src.experiments.benchbase_results import summarize
 
 directory = Path(sys.argv[1])
 report = directory / "tn2-verified-results.json"
@@ -111,7 +111,7 @@ gateway() {
     docker exec ddbm-postgres-1 sh -c 'createdb -U "$POSTGRES_USER" "$1"' sh "$1"
     gateway_env "$1"
     shift
-    python -B -m src.newsql.benchbase_gateway --fragments tpcc_fragments "$@"
+    python -B -m src.experiments.benchbase_gateway --fragments tpcc_fragments "$@"
 }
 
 case "$mode" in
@@ -119,8 +119,8 @@ case "$mode" in
         read -r base_db base_backup < <(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["database"],r["backup"])' \
             "$out/$layout-baseline.json")
         restore "$base_db" "$base_backup" "$template"
-        python -B -m src.newsql.deploy_benchbase "$out/$layout-optimized.json"
-        python -B -m src.newsql.deploy_benchbase --verify-restored
+        python -B -m src.experiments.deploy_benchbase "$out/$layout-optimized.json"
+        python -B -m src.experiments.deploy_benchbase --verify-restored
         psql -X -v ON_ERROR_STOP=1 "$db_admin" -v "template=$template" -v "snapshot=$snapshot" <<'SQL'
 BACKUP DATABASE :"template" INTO :'snapshot';
 SQL
@@ -147,13 +147,13 @@ SQL
             [[ "$(cat "$marker")" == checkpoint-v1 ]]
             gateway_env "$traced"
         else
-            python -B -m src.newsql.deploy_benchbase --verify-restored
+            python -B -m src.experiments.deploy_benchbase --verify-restored
             gateway "$traced" --trace-routes
             printf '%s\n' checkpoint-v1 > "$marker"
         fi
         holdout=$(sed -n 's/^Log SQL: //p' "$out/heldout.log")
         extra=$(sed -n 's/^Log SQL: //p' "$out/heldout-extra.log")
-        python -Bu -m src.newsql.replay_benchbase_routes --capture "$holdout" "$extra" --tune-prefix 16 \
+        python -Bu -m src.experiments.replay_benchbase_routes --capture "$holdout" "$extra" --tune-prefix 16 \
             --reference "$out/$layout-sites.json" --output "$out/$layout-tn2-routes.json"
         ;;
     bench|bench-prepare)
@@ -184,7 +184,7 @@ SQL
         [[ ! -e "$marker-used" ]]
         if [[ ! -s "$marker" ]]; then
             restore "$template" "$snapshot" "${template}_${clients}_${rep}$suffix"
-            python -B -m src.newsql.deploy_benchbase --verify-restored
+            python -B -m src.experiments.deploy_benchbase --verify-restored
             gateway "$db"
             printf '%s\n' "$db" > "$marker"
         fi
@@ -199,7 +199,7 @@ from pathlib import Path
 import sys
 
 import psycopg2
-from src.newsql.deploy_benchbase import audit_trial_counts
+from src.experiments.deploy_benchbase import audit_trial_counts
 
 directory = Path(sys.argv[1])
 with closing(psycopg2.connect(os.environ["TN2_FRAGMENT_DSN"])) as conn:
@@ -221,7 +221,7 @@ PY
         export TN2_TERMINALS="$clients" TN2_SEED="$((900 + rep))"
         export TN2_WARMUP="${TN2_WARMUP:-10}" TN2_DURATION="${TN2_DURATION:-45}" TN2_RATE=unlimited
         timeout 240s bash src/scripts/crdb_tpcc.sh gateway "$db" 2>&1 | tee "$out/tn2-$trial-benchbase.log"
-        python -B -m src.newsql.benchbase_results "$out/tn2-$trial-benchbase.log" \
+        python -B -m src.experiments.benchbase_results "$out/tn2-$trial-benchbase.log" \
             "$out/tn2-$trial.json" "$layout" "$clients" "$rep"
         ;;
     *)

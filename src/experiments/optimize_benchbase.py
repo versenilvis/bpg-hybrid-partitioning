@@ -5,10 +5,10 @@ import json
 import math
 from pathlib import Path
 
-from .partition_scheme import CreatePartitionScheme
-from .partitioning import Partitioning
+from ..newsql.partition_scheme import CreatePartitionScheme
+from ..newsql.partitioning import Partitioning
 from .place_initial_tpcc import TABLES
-from .run_partitioning import PartitioningPipeline
+from ..newsql.run_partitioning import PartitioningPipeline
 
 STRUCTURAL = {
     table: set(keys) | {

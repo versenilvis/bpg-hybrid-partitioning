@@ -40,9 +40,13 @@ bpg-partitioning = "bpg_partitioning.main:main"
 packages = [
     "bpg_partitioning",
     "bpg_partitioning.BPG",
+    "bpg_partitioning.experiments",
     "bpg_partitioning.newsql",
     "bpg_partitioning.min_term",
 ]
 
 [tool.setuptools.package-dir]
 bpg_partitioning = "src"
+
+[tool.setuptools.package-data]
+"bpg_partitioning.experiments" = ["stock_level_gateway.sql"]
