@@ -237,14 +237,18 @@ def main():
     if not 0 <= args.tune_prefix < len(transactions):
         cli.error("--tune-prefix phải nhỏ hơn số giao dịch đã ghi")
     tuning, transactions = transactions[:args.tune_prefix], transactions[args.tune_prefix:]
+    run_comparison(args.output, tuning, transactions, args.backup_prefix)
+
+
+def run_comparison(output, tuning, transactions, backup_prefix):
     print(json.dumps({"transactions": len(transactions), "sql_statements": sum(map(len, transactions))}), flush=True)
     def run(name):
         dsn = os.environ[f"TN1_{name.upper()}_DSN"]
         if tuning:
             workload = prepare_tuning(dsn, tuning)
-            (args.output / f"{name}-tuning-ops.json").write_text(json.dumps(workload))
-        if args.backup_prefix:
-            if not re.fullmatch(r"[a-z0-9_]+", args.backup_prefix):
+            (output / f"{name}-tuning-ops.json").write_text(json.dumps(workload))
+        if backup_prefix:
+            if not re.fullmatch(r"[a-z0-9_]+", backup_prefix):
                 raise ValueError("Tên thư mục backup chỉ dùng chữ thường, số và dấu gạch dưới")
             with closing(psycopg2.connect(dsn)) as conn, conn.cursor() as cur:
                 conn.autocommit = True
@@ -252,16 +256,16 @@ def main():
                 db, = cur.fetchone()
                 if not db.startswith("tpcc_initial_tn1_"):
                     raise ValueError("Cần kết nối bản sao TN1")
-                path = f"nodelocal://1/{args.backup_prefix}_{name}"
+                path = f"nodelocal://1/{backup_prefix}_{name}"
                 cur.execute(sql.SQL("BACKUP DATABASE {} INTO %s").format(sql.Identifier(db)), (path,))
                 job = cur.fetchone()
                 if job is None or job[1] != "succeeded":
                     raise RuntimeError(f"Backup {db} chưa hoàn tất: {job}")
-                (args.output / f"{name}-baseline.json").write_text(json.dumps({"database": db, "backup": path}))
+                (output / f"{name}-baseline.json").write_text(json.dumps({"database": db, "backup": path}))
         outcomes = list(replay(dsn, transactions))
         cross = sum(len(tx["data_sites"]) == 2 for tx in outcomes)
         cross_with_indexes = sum(len(tx["with_indexes"]) == 2 for tx in outcomes)
-        (args.output / f"{name}-sites.json").write_text(json.dumps(outcomes))
+        (output / f"{name}-sites.json").write_text(json.dumps(outcomes))
         print(json.dumps({"pipeline": name, "completed": len(outcomes), "cross_site": cross,
                           "cross_site_with_indexes": cross_with_indexes,
                           "cross_site_pct": 100 * cross / len(outcomes)}), flush=True)
@@ -270,7 +274,7 @@ def main():
     with ThreadPoolExecutor(max_workers=2) as pool:
         newsql, bpg = pool.map(run, ("newsql", "bpg"))
     differences = [i for i, (left, right) in enumerate(zip(newsql, bpg), 1) if left != right]
-    (args.output / "tn1-validation.json").write_text(json.dumps({"transactions": len(newsql),
+    (output / "tn1-validation.json").write_text(json.dumps({"transactions": len(newsql),
                                                                 "different_results": differences}))
     if differences:
         raise RuntimeError(f"Kết quả SQL khác giữa hai cách chia ở các giao dịch {differences}")

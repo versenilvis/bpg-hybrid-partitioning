@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from decimal import Decimal
 import json
@@ -115,10 +116,20 @@ def place(conn, table, labels, rule):
             columns, classify = [], None
         else:
             columns, classify = bpg_classifier(cur, table, *rule)
-        cur.execute(sql.SQL("SELECT {} FROM {}").format(
+        scan = sql.SQL("SELECT {} FROM {}").format(
             sql.SQL(", ").join(map(sql.Identifier, (*keys, *columns, *(("placement_site",) if has_site_column else ())))),
             target,
-        ))
+        )
+        # Chỉ đọc lại khi luồng dữ liệu giữa hai node bị hủy trước khi phân loại.
+        for attempt in range(3):
+            try:
+                cur.execute(scan)
+                break
+            except psycopg2.OperationalError as exc:
+                if conn.closed or "inbox communication error" not in str(exc) or attempt == 2:
+                    raise
+                print(f"Gián đoạn khi đọc {table}, thử đọc lại.", flush=True)
+                sleep(2 ** attempt)
         rows_by_site = {1: [], 2: []}
         counts = Counter()
         fallback = 0
@@ -207,20 +218,101 @@ def place(conn, table, labels, rule):
     return counts, fallback, examples
 
 
-def verify_placement(conn, examples):
-    deadline = monotonic() + 180
-    while monotonic() < deadline:
+def relocate_ranges(conn, fragment_schema=None):
+    """Chuyển range đã tách riêng trong bản sao thực nghiệm TN1 hoặc TN2."""
+    conn.autocommit = True
+    with conn.cursor() as cur:
+        cur.execute("SELECT current_database()")
+        db, = cur.fetchone()
+        prefix = "tpcc_initial_tn2_" if fragment_schema else "tpcc_initial_tn1_final_"
+        if not db.startswith(prefix):
+            raise ValueError("Chỉ chuyển range trên bản sao thực nghiệm tương ứng")
+        cur.execute("SELECT locality_raw, store_id FROM information_schema.crdb_stores "
+                    "JOIN information_schema.crdb_nodes USING (node_id) WHERE is_live = 'YES'")
+        store_rows = cur.fetchall()
+        stores = dict(store_rows)
+        if set(stores) != {"site=1", "site=2"} or len(store_rows) != 2:
+            raise RuntimeError("Cần đúng hai store, mỗi site có một store")
+        # Chỉ chuyển range nằm trọn trong bảng để tránh tác động sang bảng hoặc database khác.
+        cur.execute(sql.SQL("""
+            SELECT range_id, schema_name, table_name
+            FROM [SHOW RANGES FROM DATABASE {} WITH TABLES, KEYS]
+            WHERE cardinality(learner_replicas) = 0 AND raw_start_key = raw_table_start_key AND raw_end_key = raw_table_end_key
+        """).format(sql.Identifier(db)))
+        isolated = set(cur.fetchall())
+        desired = {}
+        for table in TABLES:
+            target = sql.Identifier("public", table)
+            cur.execute(sql.SQL("SELECT constraint_name, details FROM [SHOW CONSTRAINTS FROM {}] "
+                                "WHERE constraint_type = 'PRIMARY KEY'").format(target))
+            index, details = cur.fetchone()
+            if "placement_site" not in details:
+                continue
+            cur.execute(sql.SQL("SELECT start_key, end_key, range_id, voting_replicas "
+                                "FROM [SHOW RANGES FROM INDEX {}@{}]").format(target, sql.Identifier(index)))
+            for start, end, range_id, voters in cur:
+                start_site = re.match(r"[^/]+/([12])(?:/|$)", start)
+                if start_site and (range_id, "public", table) in isolated:
+                    site = int(start_site[1])
+                    if re.match(rf"[^/]+/{site}/", end) or re.fullmatch(rf"[^/]+/{site + 1}", end):
+                        desired[range_id] = (voters, stores[f"site={site}"])
+        for site in (1, 2) if fragment_schema else ():
+            name = f"site_{site}"
+            cur.execute(sql.SQL("SELECT range_id, voting_replicas FROM [SHOW RANGES FROM TABLE {}]")
+                        .format(sql.Identifier(fragment_schema, name)))
+            for range_id, voters in cur:
+                if (range_id, fragment_schema, name) in isolated:
+                    desired[range_id] = (voters, stores[f"site={site}"])
+    tasks = [(range_id, voters[0], target) for range_id, (voters, target) in desired.items()
+             if len(voters) == 1 and target not in voters and voters[0] in stores.values()]
+
+    def move(task):
+        range_id, source, target = task
+        with closing(psycopg2.connect(conn.dsn)) as worker, worker.cursor() as cur:
+            worker.autocommit = True
+            cur.execute("SET statement_timeout = '150s'")
+            try:
+                cur.execute("ALTER RANGE %s RELOCATE VOTERS FROM %s TO %s", (range_id, source, target))
+            except psycopg2.errors.QueryCanceled as exc:
+                if "statement timeout" not in str(exc):
+                    raise
+                print(f"Range {range_id} chuyển chậm, sẽ kiểm tra lại vị trí.", flush=True)
+                return
+            _, _, outcome = cur.fetchone()
+            if outcome != "ok":
+                print(f"Range {range_id}: {outcome}", flush=True)
+
+    if tasks:
+        print(f"{db}: chuyển {len(tasks)} range chưa nằm đúng site.", flush=True)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(move, tasks))
+
+
+def verify_placement(conn, examples, *, fragment_schema=None):
+    # Khi CockroachDB tự chuyển replica, tránh phát thêm lệnh cho cùng range.
+    deadline = monotonic() + 600
+    next_move = monotonic() + 10
+    if fragment_schema:
+        relocate_ranges(conn, fragment_schema)
+    while True:
+        pending = []
         with conn.cursor() as cur:
-            ready = True
             for table, rows in examples.items():
                 for site, row in rows.items():
                     cur.execute(sql.SQL("SELECT replica_localities FROM [SHOW RANGE FROM TABLE {} FOR ROW %s]").format(
                         sql.Identifier("public", table)), (row,))
-                    ready &= cur.fetchone()[0] == [f"site={site}"]
-            if ready:
-                return
+                    actual = cur.fetchone()[0]
+                    if actual != [f"site={site}"]:
+                        pending.append((table, site, actual))
+        if not pending:
+            return
+        if monotonic() >= deadline:
+            raise RuntimeError(f"Các mảnh chưa đúng vị trí (bảng, site đích, hiện tại): {pending}")
+        if monotonic() >= next_move:
+            print(f"Kiểm tra lại vị trí: {pending}", flush=True)
+            relocate_ranges(conn, fragment_schema)
+            next_move = monotonic() + 30
         sleep(3)
-    raise RuntimeError("CockroachDB chưa chuyển xong các mảnh về đúng site")
 
 
 def main():

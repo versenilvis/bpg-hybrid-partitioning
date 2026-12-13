@@ -2,12 +2,10 @@
 
 import argparse
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import json
 import os
 from pathlib import Path
-import re
 from time import perf_counter, sleep
 
 import psycopg2
@@ -15,14 +13,15 @@ from psycopg2 import sql
 from psycopg2.extras import execute_values
 
 from .optimize_benchbase import STRUCTURAL
-from .place_initial_tpcc import TABLES, verify_placement
+from .place_initial_tpcc import TABLES, relocate_ranges, verify_placement
 
 
 FRAGMENT_SCHEMA = "tpcc_fragments"
 
 
 def wait_for_ranges(conn, schema):
-    deadline = perf_counter() + 120
+    deadline = perf_counter() + 600
+    next_move = perf_counter() + 10
     while perf_counter() < deadline:
         with conn, conn.cursor() as cur:
             for site in (1, 2):
@@ -35,8 +34,11 @@ def wait_for_ranges(conn, schema):
                     break
             else:
                 return
+        if perf_counter() >= next_move:
+            relocate_ranges(conn, schema)
+            next_move = perf_counter() + 30
         sleep(2)
-    raise RuntimeError(f"Các range trong {schema} chưa nằm đúng site")
+    raise RuntimeError(f"{schema}.site_{site} chưa đúng vị trí, lần kiểm tra cuối: {ranges}")
 
 
 def audit_trial_counts(conn, directory, layout):
@@ -139,67 +141,6 @@ def deploy(conn, allocation, schema):
     return {table: sum(map(len, rows.values())) for table, rows in moved.items()}
 
 
-def relocate_restored_ranges(conn):
-    """Chuyển các range còn sai site sau restore, chỉ trong bản sao TN2."""
-    conn.autocommit = True
-    with conn.cursor() as cur:
-        cur.execute("SELECT current_database()")
-        db, = cur.fetchone()
-        if not db.startswith("tpcc_initial_tn2_"):
-            raise ValueError("Chỉ chuyển range trên bản sao riêng của TN2")
-        cur.execute("SELECT locality_raw, store_id FROM information_schema.crdb_stores "
-                    "JOIN information_schema.crdb_nodes USING (node_id) WHERE is_live = 'YES'")
-        store_rows = cur.fetchall()
-        stores = dict(store_rows)
-        if set(stores) != {"site=1", "site=2"} or len(store_rows) != 2:
-            raise RuntimeError("Cần đúng hai store, mỗi site có một store")
-        # Chỉ chuyển range nằm trọn trong bảng để tránh tác động sang bảng hoặc database khác.
-        cur.execute(sql.SQL("""
-            SELECT range_id, schema_name, table_name
-            FROM [SHOW RANGES FROM DATABASE {} WITH TABLES, KEYS]
-            WHERE raw_start_key = raw_table_start_key AND raw_end_key = raw_table_end_key
-        """).format(sql.Identifier(db)))
-        isolated = set(cur.fetchall())
-        desired = {}
-        for table in TABLES:
-            target = sql.Identifier("public", table)
-            cur.execute(sql.SQL("SELECT constraint_name FROM [SHOW CONSTRAINTS FROM {}] "
-                                "WHERE constraint_type = 'PRIMARY KEY'").format(target))
-            index, = cur.fetchone()
-            cur.execute(sql.SQL("SELECT start_key, end_key, range_id, voting_replicas "
-                                "FROM [SHOW RANGES FROM INDEX {}@{}]").format(target, sql.Identifier(index)))
-            for start, end, range_id, voters in cur:
-                start_site = re.match(r"[^/]+/([12])(?:/|$)", start)
-                if start_site and (range_id, "public", table) in isolated:
-                    site = int(start_site[1])
-                    if re.match(rf"[^/]+/{site}/", end) or re.fullmatch(rf"[^/]+/{site + 1}", end):
-                        desired[range_id] = (voters, stores[f"site={site}"])
-        for site in (1, 2):
-            name = f"site_{site}"
-            cur.execute(sql.SQL("SELECT range_id, voting_replicas FROM [SHOW RANGES FROM TABLE {}]")
-                        .format(sql.Identifier(FRAGMENT_SCHEMA, name)))
-            for range_id, voters in cur:
-                if (range_id, FRAGMENT_SCHEMA, name) in isolated:
-                    desired[range_id] = (voters, stores[f"site={site}"])
-    tasks = [(range_id, voters[0], target) for range_id, (voters, target) in desired.items()
-             if len(voters) == 1 and target not in voters and voters[0] in stores.values()]
-
-    def move(task):
-        range_id, source, target = task
-        with closing(psycopg2.connect(conn.dsn)) as worker, worker.cursor() as cur:
-            worker.autocommit = True
-            cur.execute("SET statement_timeout = '150s'")
-            cur.execute("ALTER RANGE %s RELOCATE VOTERS FROM %s TO %s", (range_id, source, target))
-            _, _, outcome = cur.fetchone()
-            if outcome != "ok":
-                print(f"Range {range_id}: {outcome}", flush=True)
-
-    if tasks:
-        print(f"{db}: chuyển {len(tasks)} range chưa nằm đúng site.", flush=True)
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            list(pool.map(move, tasks))
-
-
 def verify_restored_layout(conn):
     """Đặt lại zone cho bản restore và kiểm tra range dữ liệu trước khi đo."""
     conn.autocommit = True
@@ -227,8 +168,7 @@ def verify_restored_layout(conn):
         for site in (1, 2):
             cur.execute(sql.SQL("ALTER TABLE {} CONFIGURE ZONE USING num_replicas = 1, constraints = %s").format(
                 sql.Identifier(FRAGMENT_SCHEMA, f"site_{site}")), (f"[+site={site}]",))
-    relocate_restored_ranges(conn)
-    verify_placement(conn, examples)
+    verify_placement(conn, examples, fragment_schema=FRAGMENT_SCHEMA)
     conn.autocommit = False
     wait_for_ranges(conn, FRAGMENT_SCHEMA)
     print("Đã xác nhận các bảng nguồn và mảnh nằm đúng hai site.", flush=True)
@@ -242,7 +182,7 @@ def main():
     args = cli.parse_args()
     if args.relocate_restored:
         with closing(psycopg2.connect(os.environ["TN2_FRAGMENT_DSN"])) as conn:
-            relocate_restored_ranges(conn)
+            relocate_ranges(conn, FRAGMENT_SCHEMA)
         return
     if args.verify_restored:
         with closing(psycopg2.connect(os.environ["TN2_FRAGMENT_DSN"])) as conn:
