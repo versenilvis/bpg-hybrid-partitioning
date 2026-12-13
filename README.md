@@ -128,6 +128,30 @@ Thuật toán giảm chi phí giao dịch phân tán bằng di chuyển cụm đ
 
 ## Thực nghiệm TPC-C trên hai máy
 
+### Chạy tự động nhiều cấu hình
+
+[Xem kết quả 72 lượt đo và cách phân biệt hai cách đếm site](docs/tpcc-workload-matrix.md)
+
+Từ thư mục gốc trên máy chính, dùng Python đã cài các phụ thuộc trong `pyproject.toml`, Docker, `psql`, `flock` và `.env` có `CRDB_LOCAL_IP`. Cần cụm CockroachDB với node 1 ở site 1, node 2 ở site 2, snapshot hai warehouse `nodelocal://1/tpcc_clean`, gateway `ddbm-postgres-1`, image `ddbm-app:latest` và mã nguồn BenchBase trong `src/benchbase-tpcc`.
+
+```bash
+bash src/scripts/run_experiments.sh --plan
+bash src/scripts/run_experiments.sh background
+bash src/scripts/run_experiments.sh status
+```
+
+Lệnh `background` dùng systemd của người dùng và chặn tự ngủ trong lúc chạy. Có thể tắt màn hình và đóng terminal khi vẫn đăng nhập. Bỏ `background` để chạy trực tiếp. Sau khi bị ngắt, chạy lại cùng lệnh để tiếp tục. Các bước lỗi được thử tối đa ba lần. Lượt đo dang dở dùng bản sao mới khi chạy lại. Mỗi lượt khôi phục một database riêng, cần theo dõi dung lượng trống trên cả hai máy.
+
+Mặc định đo bốn cặp W0/W1 (20/16, 20/64, 80/16, 80/64), với 4, 8 và 16 client, mỗi mức ba lượt cho mỗi pipeline. Cả bốn cặp áp dụng cùng 80 giao dịch ban đầu và 64 giao dịch tiếp theo. Thuật toán xem W0 giao dịch cuối của đoạn đầu và W1 giao dịch cuối của đoạn sau. Cùng 119 giao dịch kế tiếp được dùng để đếm tỷ lệ liên máy. Các cặp cùng W0 dùng lại TN1. BenchBase sinh giao dịch mới cho 72 lượt đo tốc độ.
+
+Xem `src/result/tpcc_matrix/run.log` và `report.md` (cập nhật sau từng cặp). Dùng thư mục khác cho đợt mới, ví dụ:
+
+```bash
+TPCC_MATRIX_DIR=src/result/tpcc_other bash src/scripts/run_experiments.sh background --pairs 20:16 40:32 --clients 4 8 --test-count 150
+```
+
+### Chạy riêng từng bước
+
 TN1 phát lại cùng giao dịch BenchBase trên hai cách chia ban đầu. TN2 áp dụng cùng bước tối ưu cho cả hai cách chia rồi dùng BenchBase sinh giao dịch mới qua gateway PostgreSQL. [Phương pháp và kết quả TN1, TN2](docs/tpcc-partitioning-experiment.md)
 
 Các module đo TPC-C nằm trong [src/experiments](src/experiments) và dùng thuật toán từ `src/newsql` và `src/BPG`. `prepare_benchbase_tn1`, `place_initial_tpcc` và `replay_benchbase` chuẩn bị, triển khai và kiểm tra dữ liệu TN1. `optimize_benchbase` dùng dấu vết giao dịch từ bước phát lại để tạo phương án TN2. Script [benchbase_tn2.sh](src/scripts/benchbase_tn2.sh) triển khai từng phương án với lệnh `prepare`, phát lại để kiểm tra site với `trace` và đo hiệu năng với `bench-all`.

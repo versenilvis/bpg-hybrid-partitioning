@@ -78,8 +78,10 @@ layout="${2:?Cần newsql hoặc bpg}"
 [[ "$layout" == newsql || "$layout" == bpg ]]
 crdb="postgresql://root@${CRDB_LOCAL_IP:?}:26257"
 db_admin="$crdb/defaultdb?sslmode=disable"
-template="tpcc_initial_tn2_final_$layout"
-snapshot="nodelocal://1/tpcc_tn2_$layout"
+tag="${TPCC_RUN_TAG:-}"
+[[ "$tag" =~ ^[a-z0-9_]*$ ]]
+template="tpcc_initial_tn2_final_$tag$layout"
+snapshot="nodelocal://1/tpcc_tn2_$tag$layout"
 
 restore() {
     local receipt="$out/restore-$3.txt"
@@ -141,7 +143,7 @@ SQL
             db="${template}_trace$suffix"
             restore "$template" "$snapshot" "$db"
         fi
-        traced="tpcc_gateway_trace_$layout$suffix"
+        traced="tpcc_gateway_trace_$tag$layout$suffix"
         marker="$out/$db-used"
         if [[ -e "$marker" ]]; then
             [[ "$(cat "$marker")" == checkpoint-v1 ]]
@@ -151,22 +153,27 @@ SQL
             gateway "$traced" --trace-routes
             printf '%s\n' checkpoint-v1 > "$marker"
         fi
-        holdout=$(sed -n 's/^Log SQL: //p' "$out/heldout.log")
-        extra=$(sed -n 's/^Log SQL: //p' "$out/heldout-extra.log")
-        python -Bu -m src.experiments.replay_benchbase_routes --capture "$holdout" "$extra" --tune-prefix 16 \
+        if [[ -s "$out/captures.txt" ]]; then
+            mapfile -t logs < "$out/captures.txt"
+            replay_args=(--capture "${logs[@]}" --tune-prefix "$TPCC_TEST_OFFSET" --count "$TPCC_TEST_COUNT")
+        else
+            mapfile -t logs < <(sed -n 's/^Log SQL: //p' "$out/heldout.log" "$out/heldout-extra.log")
+            replay_args=(--capture "${logs[@]}" --tune-prefix 16)
+        fi
+        python -Bu -m src.experiments.replay_benchbase_routes "${replay_args[@]}" \
             --reference "$out/$layout-sites.json" --output "$out/$layout-tn2-routes.json"
         ;;
     bench|bench-prepare)
-        clients="${3:?Cần 4 hoặc 16 client}"
+        clients="${3:?Cần 4, 8 hoặc 16 client}"
         rep="${4:?Cần số thứ tự lượt đo}"
-        [[ "$clients" == 4 || "$clients" == 16 ]]
+        [[ "$clients" == 4 || "$clients" == 8 || "$clients" == 16 ]]
         [[ "$rep" =~ ^[1-3]$ ]]
         trial="${layout}_${clients}_${rep}"
         attempt="${TN2_ATTEMPT:-1}"
         [[ "$attempt" =~ ^[1-9][0-9]*$ ]]
         suffix=""
         if [[ "$attempt" != 1 ]]; then suffix="_a$attempt"; fi
-        db="tpcc_gateway_benchmark_$trial$suffix"
+        db="tpcc_gateway_benchmark_$tag$trial$suffix"
         marker="$out/tn2-$trial$suffix-prepared"
         if [[ "$mode" == bench-prepare ]]; then
             exec 8>"$marker.lock"

@@ -30,10 +30,21 @@ def read_results(log):
         "weights": [float(value) for value in config.findtext(".//work/weights").split(",")],
     }
     with raw_file.open() as stream:
-        rows = list(csv.DictReader(stream))
+        reader = csv.DictReader(stream)
+        if not {"Transaction Name", "Latency (microseconds)"}.issubset(reader.fieldnames or ()):
+            raise ValueError("File mẫu BenchBase thiếu tiêu đề")
+        rows = list(reader)
     elapsed = summary["Elapsed Time (nanoseconds)"] / 1e9
-    if not rows or len(rows) != summary["Measured Requests"] or elapsed <= 0:
-        raise ValueError("Thiếu mẫu commit hoặc số mẫu không khớp với khoảng đo")
+    if len(rows) != summary["Measured Requests"] or elapsed <= 0:
+        raise ValueError("Số mẫu commit hoặc thời gian đo không hợp lệ")
+    # Khi quá tải, cả lượt có thể không ghi nhận được giao dịch nào.
+    # Chỉ chấp nhận 0 TPS khi BenchBase thực sự chạy đủ thời gian và kết thúc.
+    if not rows and (summary.get("Final State") != "EXIT" or
+                     summary.get("Throughput (requests/second)") != 0 or
+                     elapsed + 0.001 < protocol["measure_seconds"] or
+                     "Warmup complete, starting measurements." not in text or
+                     "Waiting for all terminals to finish" not in text):
+        raise ValueError("Không đủ bằng chứng BenchBase đã hoàn tất lượt đo không có mẫu")
     latencies = sorted(int(row["Latency (microseconds)"]) / 1000 for row in rows)
     clean = re.sub(r"\x1b\[[0-9;]*m", "", text)
     histogram = re.search(r"Unexpected SQL Errors:\s*(.*?)\n\s*Unknown Status Transactions:", clean, re.S)
@@ -41,7 +52,7 @@ def read_results(log):
         raise ValueError("Thiếu thông tin lỗi giao dịch")
     errors = sum(map(int, re.findall(r"\[\s*(\d+)\s*\]", histogram[1])))
     return {"committed": len(rows), "elapsed_s": elapsed, "tps": len(rows) / elapsed,
-            "p95_ms": latencies[math.ceil(.95 * len(rows)) - 1],
+            "p95_ms": latencies[math.ceil(.95 * len(rows)) - 1] if rows else None,
             "unexpected_errors": errors,
             "transaction_types": dict(Counter(row["Transaction Name"] for row in rows)),
             "protocol": protocol,
@@ -55,8 +66,8 @@ def validate_protocol(run):
         raise ValueError(f"Cấu hình BenchBase khác lịch đo TN2: {run['protocol']}")
 
 
-def summarize(directory):
-    """Đối chiếu tập kiểm thử và kiểm tra 12 lượt từ dữ liệu thô trước khi tổng hợp."""
+def summarize(directory, client_counts=(4, 16)):
+    """Đối chiếu tập kiểm thử và kiểm tra các lượt từ dữ liệu thô trước khi tổng hợp."""
     directory = Path(directory)
     validation = json.loads((directory / "tn1-validation.json").read_text())
     count = validation["transactions"]
@@ -79,7 +90,7 @@ def summarize(directory):
         if after["transactions"] != count or after["cross_site"] != cross_after:
             raise ValueError(f"Sai số giao dịch trong kết quả TN2 của {layout}")
         timed = {}
-        for clients in (4, 16):
+        for clients in client_counts:
             runs = []
             for repeat in (1, 2, 3):
                 prefix = directory / f"tn2-{layout}_{clients}_{repeat}"
@@ -94,8 +105,9 @@ def summarize(directory):
                 validate_protocol(actual)
                 raw_files.add(actual["raw_samples"])
                 runs.append(actual)
+            p95 = [run["p95_ms"] for run in runs]
             timed[clients] = {"tps": median(run["tps"] for run in runs),
-                              "p95_ms": median(run["p95_ms"] for run in runs), "runs": runs}
+                              "p95_ms": median(p95) if None not in p95 else None, "runs": runs}
         data[layout] = {"transactions": count, "tn1_cross_site": cross_before,
                         "tn2_cross_site": cross_after, "timed": timed}
     return data
@@ -106,14 +118,16 @@ def main():
     cli.add_argument("log", type=Path)
     cli.add_argument("output", type=Path)
     cli.add_argument("layout", choices=("newsql", "bpg"))
-    cli.add_argument("clients", type=int, choices=(4, 16))
+    cli.add_argument("clients", type=int, choices=(4, 8, 16))
     cli.add_argument("repeat", type=int, choices=(1, 2, 3))
     args = cli.parse_args()
     result = {"layout": args.layout, "clients": args.clients, "repeat": args.repeat, **read_results(args.log)}
     validate_protocol(result)
     if result["unexpected_errors"]:
         raise RuntimeError(f"Lượt đo có lỗi SQL ngoài dự kiến: {result}")
-    args.output.write_text(json.dumps(result))
+    temporary = args.output.with_suffix(".tmp")
+    temporary.write_text(json.dumps(result))
+    temporary.replace(args.output)
     print(json.dumps(result), flush=True)
 
 

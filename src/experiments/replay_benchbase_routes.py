@@ -40,10 +40,15 @@ def main():
     cli.add_argument("--tune-prefix", type=int, required=True)
     cli.add_argument("--output", type=Path, required=True)
     cli.add_argument("--reference", type=Path, required=True, help="Kết quả SQL đã xác nhận của cùng tập TN1")
+    cli.add_argument("--count", type=int)
     args = cli.parse_args()
     transactions = [tx for source in args.capture for tx in captured_transactions(source)]
     if not 0 <= args.tune_prefix < len(transactions):
         cli.error("Tập kiểm thử rỗng hoặc không xác định được")
+    if args.count is not None:
+        if args.count < 1 or len(transactions) < args.tune_prefix + args.count:
+            cli.error("Thiếu giao dịch kiểm thử")
+        transactions = transactions[:args.tune_prefix + args.count]
     reference_bytes = args.reference.read_bytes()
     reference = json.loads(reference_bytes)
     fingerprint = hashlib.sha256(reference_bytes).hexdigest()

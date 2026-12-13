@@ -34,11 +34,18 @@ def main():
     cli.add_argument("--capture", type=Path, required=True)
     cli.add_argument("--output", type=Path, required=True)
     args = cli.parse_args()
-    transactions = captured_transactions(args.capture)
-    args.output.mkdir(parents=True, exist_ok=True)
-    log = args.output / "postgres.log"
+    cli_transactions = captured_transactions(args.capture)
+    prepare(cli_transactions, args.output, len(cli_transactions))
+
+
+def prepare(transactions, output, window):
+    """Áp dụng cùng lịch sử, chỉ dùng W0 giao dịch cuối để lập phương án."""
+    if not 0 < window <= len(transactions):
+        raise ValueError("W0 vượt số giao dịch khởi tạo")
+    output.mkdir(parents=True, exist_ok=True)
+    log = output / "postgres.log"
     with log.open("w", encoding="utf-8") as stream:
-        for transaction in transactions:
+        for transaction in transactions[-window:]:
             statements = ["BEGIN", *(training_statement(node) for statement in transaction
                                      for node in parse(statement, read="postgres") if node), "COMMIT"]
             for statement in statements:
