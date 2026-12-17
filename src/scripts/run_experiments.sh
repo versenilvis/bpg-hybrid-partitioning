@@ -23,9 +23,11 @@ if [[ "${1:-}" == background ]]; then
 fi
 exec 7>src/result/.tpcc-matrix.lock
 flock -n 7 || { echo 'Đang có một đợt đo khác.' >&2; exit 1; }
-set -a
-source .env
-set +a
+if [[ "${TPCC_IN_CONTAINER:-}" != 1 ]]; then
+    set -a
+    source .env
+    set +a
+fi
 export PYTHONPATH="$TPCC_MATRIX_DIR/deps${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONHASHSEED=0 PGCONNECT_TIMEOUT=15
 python -Bu -m src.experiments.run_matrix "$@" 2>&1 | tee -a "$out/run.log"

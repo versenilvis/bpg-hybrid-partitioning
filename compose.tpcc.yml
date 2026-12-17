@@ -1,0 +1,37 @@
+name: bpg-lab
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: benchbase
+      POSTGRES_PASSWORD: &gateway_password ${TPCC_GATEWAY_PASSWORD:-benchbase_tpcc_pass}
+      POSTGRES_DB: tpcc_smoke
+    volumes:
+      - gateway_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U benchbase -d tpcc_smoke"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  runner:
+    build:
+      context: .
+      target: runner
+    init: true
+    user: "${TPCC_USER:-0:0}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      CRDB_LOCAL_IP: ${TPCC_SITE1_HOST:-crdb-site1}
+      TPCC_GATEWAY_HOST: postgres:5432
+      TPCC_GATEWAY_USER: benchbase
+      TPCC_GATEWAY_PASSWORD: *gateway_password
+      PGCONNECT_TIMEOUT: "15"
+    volumes:
+      - ./src/result/docker:/app/src/result
+
+volumes:
+  gateway_data:

@@ -30,22 +30,24 @@ run_benchbase() {
     local database="${3:-tpcc}"
     local query_mode="${4:-}"
     local jar=/opt/benchbase/benchbase.jar
-    local jar_mount=()
-    local cid_option=()
-    if [[ "$cmd" == gateway && -n "${TN2_BENCHBASE_JAR:-}" ]]; then
-        jar_mount=(-v "$(realpath "$TN2_BENCHBASE_JAR"):$jar:ro")
-    fi
-    if [[ "$cmd" == gateway && -n "${TN2_CIDFILE:-}" ]]; then
-        cid_option=(--cidfile "$TN2_CIDFILE")
-    fi
+    local output=/tmp/crdb_out
+    local launcher=()
     mkdir -p "$repo_root/$out_dir"
-    docker run --rm --network host \
-        -u "$(id -u):$(id -g)" \
-        -e TPCC_GATEWAY_HOST -e TPCC_GATEWAY_USER -e TPCC_GATEWAY_PASSWORD \
-        "${jar_mount[@]}" \
-        "${cid_option[@]}" \
-        -v "$repo_root/$out_dir:/tmp/crdb_out" \
-        "$app_image" bash -c "
+    if [[ "${TPCC_IN_CONTAINER:-}" == 1 ]]; then
+        output="$repo_root/$out_dir"
+        if [[ "$cmd" == gateway || "$cmd" == load ]]; then jar=/opt/benchbase/benchbase-commits.jar; fi
+    else
+        launcher=(docker run --rm --network host -u "$(id -u):$(id -g)"
+            -e TPCC_GATEWAY_HOST -e TPCC_GATEWAY_USER -e TPCC_GATEWAY_PASSWORD)
+        if [[ "$cmd" == gateway && -n "${TN2_BENCHBASE_JAR:-}" ]]; then
+            launcher+=(-v "$(realpath "$TN2_BENCHBASE_JAR"):$jar:ro")
+        fi
+        if [[ "$cmd" == gateway && -n "${TN2_CIDFILE:-}" ]]; then
+            launcher+=(--cidfile "$TN2_CIDFILE")
+        fi
+        launcher+=(-v "$repo_root/$out_dir:$output" "$app_image")
+    fi
+    "${launcher[@]}" bash -c "
             set -eo pipefail
             cd /opt/benchbase
             python3 - <<PY
@@ -79,12 +81,12 @@ handlers=java.util.logging.FileHandler
 .level=OFF
 org.postgresql.level=FINEST
 java.util.logging.FileHandler.level=FINEST
-java.util.logging.FileHandler.pattern=/tmp/crdb_out/jdbc.log
+java.util.logging.FileHandler.pattern=$output/jdbc.log
 java.util.logging.FileHandler.formatter=java.util.logging.\${formatter}
 PROPERTIES
                 java_opts+=(-Djava.util.logging.config.file=/tmp/tpcc-jdbc.properties)
             fi
-            java \"\${java_opts[@]}\" -jar '${jar}' -b tpcc -c /tmp/tpcc_crdb.xml -d /tmp/crdb_out/results ${action_flags} 2>&1 | tee /tmp/crdb_out/benchbase.log
+            java \"\${java_opts[@]}\" -jar '${jar}' -b tpcc -c /tmp/tpcc_crdb.xml -d $output/results ${action_flags} 2>&1 | tee $output/benchbase.log
         "
 }
 
@@ -121,6 +123,31 @@ case "$cmd" in
         fi
         ;;
     load)
+        if [[ "${TPCC_IN_CONTAINER:-}" == 1 ]]; then
+            # Chỉ tạo database mới. Không xoá tpcc hoặc snapshot của người dùng.
+            admin=(psql -X -v ON_ERROR_STOP=1 "postgresql://root@$local_ip:26257/defaultdb?sslmode=disable")
+            "${admin[@]}" -c "CREATE DATABASE tpcc" \
+                -c "ALTER DATABASE tpcc CONFIGURE ZONE USING num_replicas = 1, constraints = '[+site=1]'"
+            run_benchbase "--create=true --load=true" "src/result/crdb_load"
+            counts=$("${admin[@]}" -At -c "SELECT
+                (SELECT count(*) FROM tpcc.public.warehouse),
+                (SELECT count(*) FROM tpcc.public.district),
+                (SELECT count(*) FROM tpcc.public.customer),
+                (SELECT count(*) FROM tpcc.public.history),
+                (SELECT count(*) FROM tpcc.public.item),
+                (SELECT count(*) FROM tpcc.public.stock),
+                (SELECT count(*) FROM tpcc.public.oorder),
+                (SELECT count(*) FROM tpcc.public.new_order),
+                (SELECT count(*) FROM tpcc.public.order_line)")
+            [[ "$counts" =~ ^2\|20\|60000\|60000\|100000\|200000\|60000\|18000\|([0-9]+)$ &&
+               "${BASH_REMATCH[1]}" -ge 300000 && "${BASH_REMATCH[1]}" -le 900000 ]] || {
+                echo "Dữ liệu TPC-C chưa đủ, không tạo snapshot: $counts" >&2
+                exit 1
+            }
+            "${admin[@]}" -c "BACKUP DATABASE tpcc INTO 'nodelocal://1/tpcc_clean'" \
+                -c "ALTER DATABASE tpcc CONFIGURE ZONE USING num_replicas = 1, constraints = '[]'"
+            exit
+        fi
         # tam ep ve site=1 (arch) luc nap 200k+ dong cho nhanh, xong chup snapshot sach
         docker exec crdb-site1 rm -rf /cockroach/cockroach-data/extern/tpcc_clean
         docker exec crdb-site1 cockroach sql --insecure --host="${local_ip}:26257" -e "

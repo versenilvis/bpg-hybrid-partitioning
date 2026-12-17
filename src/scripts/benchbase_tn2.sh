@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-source .env
+if [[ "${TPCC_IN_CONTAINER:-}" != 1 ]]; then source .env; fi
 mode="${1:?Cần prepare, trace hoặc bench}"
 out="${TPCC_RESULTS_DIR:-src/result/tpcc_experiments}"
 if [[ "$mode" == bench-prepare-all ]]; then
@@ -98,20 +98,26 @@ SQL
 }
 
 gateway_env() {
-    export TPCC_GATEWAY_HOST
-    TPCC_GATEWAY_HOST="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ddbm-postgres-1):5432"
-    export TPCC_GATEWAY_USER
-    TPCC_GATEWAY_USER="$(docker exec ddbm-postgres-1 printenv POSTGRES_USER)"
-    export TPCC_GATEWAY_PASSWORD
-    TPCC_GATEWAY_PASSWORD="$(docker exec ddbm-postgres-1 printenv POSTGRES_PASSWORD)"
+    if [[ "${TPCC_IN_CONTAINER:-}" != 1 ]]; then
+        export TPCC_GATEWAY_HOST
+        TPCC_GATEWAY_HOST="$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ddbm-postgres-1):5432"
+        export TPCC_GATEWAY_USER
+        TPCC_GATEWAY_USER="$(docker exec ddbm-postgres-1 printenv POSTGRES_USER)"
+        export TPCC_GATEWAY_PASSWORD
+        TPCC_GATEWAY_PASSWORD="$(docker exec ddbm-postgres-1 printenv POSTGRES_PASSWORD)"
+    fi
     export PGHOST="${TPCC_GATEWAY_HOST%:*}" PGPORT="${TPCC_GATEWAY_HOST##*:}" PGUSER="$TPCC_GATEWAY_USER" \
         PGPASSWORD="$TPCC_GATEWAY_PASSWORD"
     export TN2_GATEWAY_DSN="dbname=$1"
 }
 
 gateway() {
-    docker exec ddbm-postgres-1 sh -c 'createdb -U "$POSTGRES_USER" "$1"' sh "$1"
     gateway_env "$1"
+    if [[ "${TPCC_IN_CONTAINER:-}" == 1 ]]; then
+        createdb --maintenance-db=tpcc_smoke "$1"
+    else
+        docker exec ddbm-postgres-1 sh -c 'createdb -U "$POSTGRES_USER" "$1"' sh "$1"
+    fi
     shift
     python -B -m src.experiments.benchbase_gateway --fragments tpcc_fragments "$@"
 }

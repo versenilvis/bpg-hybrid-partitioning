@@ -282,9 +282,11 @@ def main():
         cur.execute("SELECT node_id, locality_raw FROM information_schema.crdb_nodes WHERE is_live = 'YES'")
         if dict(cur.fetchall()) != {1: "site=1", 2: "site=2"}:
             raise RuntimeError("Cần node 1 tại site 1 và node 2 tại site 2")
-    command("docker", "exec", "ddbm-postgres-1", "pg_isready", "-U", "benchbase", "-d", "tpcc_smoke")
+    container = os.environ.get("TPCC_IN_CONTAINER") == "1"
+    if not container:
+        command("docker", "exec", "ddbm-postgres-1", "pg_isready", "-U", "benchbase", "-d", "tpcc_smoke")
     jar = ROOT / "benchbase-commits.jar"
-    if not jar.exists():
+    if not container and not jar.exists():
         command("bash", "src/scripts/benchbase_commit_samples.sh", jar.with_suffix(".tmp"))
         jar.with_suffix(".tmp").replace(jar)
     logs, transactions = retry("Thu giao dịch BenchBase", lambda: collect(total))
@@ -294,7 +296,7 @@ def main():
         directory = ROOT / f"w{w0}_{w1}"
         directory.mkdir(exist_ok=True)
         os.environ["TPCC_RESULTS_DIR"] = str(directory)
-        if not (directory / jar.name).exists():
+        if not container and not (directory / jar.name).exists():
             (directory / jar.name).symlink_to(jar)
         source = retry(f"{label} · chia dữ liệu và đo TN1", lambda: initial(
             w0, transactions[:history_count], transactions[history_count:offset], transactions[offset:]))

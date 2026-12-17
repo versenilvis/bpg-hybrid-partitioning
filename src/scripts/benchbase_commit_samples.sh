@@ -11,8 +11,13 @@ stock_sql="$repo_root/src/experiments/stock_level_gateway.sql"
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 
-docker run --rm --network none --entrypoint cat "$image" /opt/benchbase/benchbase.jar > "$work/benchbase.jar"
-docker run --rm --network none --entrypoint tar "$image" -C /opt/benchbase -cf - lib | tar -xf - -C "$work"
+if [[ "${TPCC_IN_CONTAINER:-}" == 1 ]]; then
+    cp /opt/benchbase/benchbase.jar "$work/"
+    ln -s /opt/benchbase/lib "$work/lib"
+else
+    docker run --rm --network none --entrypoint cat "$image" /opt/benchbase/benchbase.jar > "$work/benchbase.jar"
+    docker run --rm --network none --entrypoint tar "$image" -C /opt/benchbase -cf - lib | tar -xf - -C "$work"
+fi
 python3 - "$source" "$work/Worker.java" "$tpcc_source" "$work/TPCCWorker.java" \
     "$stock_source" "$stock_sql" "$work/StockLevel.java" <<'PY'
 from pathlib import Path
@@ -33,6 +38,16 @@ for original, replacement in (
         raise SystemExit(f"Phiên bản BenchBase không khớp ở đoạn: {original}")
     source = source.replace(original, replacement)
 Path(sys.argv[2]).write_text(source)
+# CockroachDB tự tạo rowid ẩn cho history. JDBC vẫn liệt kê nó là cột thứ 9.
+if Path(sys.argv[3]).with_name("TPCCLoader.java").exists():
+    loader = Path(sys.argv[3]).with_name("TPCCLoader.java").read_text()
+    original = "getInsertStatement(conn, TPCCConstants.TABLENAME_HISTORY)"
+    if loader.count(original) != 1:
+        raise SystemExit("Không xác định được câu INSERT history trong TPCCLoader")
+    insert = ('conn.prepareStatement("INSERT INTO history '
+              '(h_c_id,h_c_d_id,h_c_w_id,h_d_id,h_w_id,h_date,h_amount,h_data) '
+              'VALUES (?,?,?,?,?,?,?,?)")')
+    Path(sys.argv[4]).with_name("TPCCLoader.java").write_text(loader.replace(original, insert))
 tpcc = Path(sys.argv[3]).read_text()
 for original, replacement in (
     ("private final Random gen = new Random();", "private final Random gen;"),
@@ -54,8 +69,13 @@ if replacement.count("?") != 6:
 Path(sys.argv[7]).write_text(stock[:start] + replacement + '\n    """' + stock[end:])
 PY
 
-docker run --rm --network none -u "$(id -u):$(id -g)" -v "$work:/work" -w /work eclipse-temurin:23-jdk bash -e -c '
-    javac -cp "benchbase.jar:lib/*" -d classes Worker.java TPCCWorker.java StockLevel.java
+compiler=(docker run --rm --network none -u "$(id -u):$(id -g)" -v "$work:/work" -w /work eclipse-temurin:23-jdk)
+if [[ "${TPCC_IN_CONTAINER:-}" == 1 ]]; then
+    compiler=()
+    cd "$work"
+fi
+"${compiler[@]}" bash -e -c '
+    javac -cp "benchbase.jar:lib/*" -d classes *.java
     jar --update --file benchbase.jar -C classes com/oltpbenchmark/api -C classes com/oltpbenchmark/benchmarks/tpcc
 '
 install -m 0644 "$work/benchbase.jar" "$output"
