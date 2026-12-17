@@ -9,7 +9,7 @@
 
 **Phạm vi thử nghiệm** - Đã thử khởi tạo, xem trạng thái và khởi động lại node bằng PowerShell 7 trên Docker Linux với địa chỉ mạng mô phỏng. Chưa xác nhận trên Docker Desktop và Tailscale giữa hai máy Windows thật.
 
-Script chỉ dựng cụm. Bộ đo TN1/TN2 dùng Bash và IP nội bộ của PostgreSQL nên cần Linux ở máy A. Nếu có hai laptop Windows và cần đo, dùng [Ubuntu trong máy ảo](docker-two-hosts.md) cho A ngay từ đầu và làm theo dòng Linux–Windows.
+PowerShell dựng cụm CockroachDB. Bộ đo chạy trong Docker trên A. Dùng bản clone của dự án trên từng máy Windows.
 
 <a id="prepare"></a>
 
@@ -54,7 +54,7 @@ Chờ vài giây rồi chạy lại `status` nếu B đang gia nhập cụm. K�
 2,site=2,YES
 ```
 
-Nếu A chạy Linux hoặc Ubuntu trong máy ảo, quay lại [cấu hình và kiểm tra cụm trên A](linux.md#verify).
+Nếu A chạy Linux, quay lại [cấu hình và kiểm tra cụm trên A](linux.md#verify).
 
 Chỉ khi A cũng chạy PowerShell trực tiếp, kiểm tra chiều ngược lại.
 
@@ -63,7 +63,13 @@ Test-NetConnection -ComputerName $B -Port 26257
 .\src\scripts\crdb.ps1 -Action status -Site 1
 ```
 
-Chỉ chuyển sang đo khi cả hai node hoạt động. Không chạy `crdb.sh up` hoặc `reset` trên cụm này.
+Khi cả hai node đã hoạt động, đặt một bản sao cho **cụm thử nghiệm mới** trên A chạy Windows. Cấu hình này không chịu được mất node.
+
+```powershell
+docker exec crdb-site1 cockroach sql --insecure --host=127.0.0.1:26257 -e "ALTER RANGE default CONFIGURE ZONE USING num_replicas = 1"
+```
+
+Tiếp tục [chuẩn bị bộ đo Docker trên A](docker-runner.md). Không chạy `crdb.sh up` hoặc `reset` trên cụm này.
 
 ## Dừng và chạy lại
 

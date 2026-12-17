@@ -69,7 +69,13 @@ Nếu thiếu node, kiểm tra quyền truy cập Tailscale và `docker logs crd
 
 <a id="benchbase"></a>
 
-## 3. Chuẩn bị BenchBase trên máy A
+## 3. Chuẩn bị bộ đo trên máy A
+
+[Dùng bộ đo Docker](docker-runner.md) để chạy cùng quy trình với Windows. Giữ cửa sổ Bash có biến `A` và `B` đang mở.
+
+### Tuỳ chọn cũ cho Linux chạy Python trực tiếp
+
+Bỏ qua phần này khi dùng bộ đo Docker.
 
 Máy B chỉ cần giữ node đang chạy. Trên A, cài Git, Python 3.10 trở lên, mô-đun `venv`, `psql` và `flock`. Ví dụ trên Ubuntu 24.04 với bản clone mới.
 
@@ -103,4 +109,4 @@ Nếu đã có `.env`, kiểm tra `CRDB_LOCAL_IP` là IP của A. Tên dự án 
 bash src/scripts/crdb_tpcc.sh load
 ```
 
-Tiếp tục với [bước 4 trong README](../README.md#run) trên A. Giữ cả hai máy hoạt động trong suốt thời gian đo.
+Tiếp tục theo [hướng dẫn chạy bằng Bash](run-tpcc.md) trên A. Giữ cả hai máy hoạt động trong suốt thời gian đo.

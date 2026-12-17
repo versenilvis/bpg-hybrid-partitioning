@@ -1,6 +1,6 @@
 # Thực nghiệm TPC-C trên hai máy
 
-Hoàn tất [các bước 1 đến 3 trong README](../README.md) trước khi chạy. Nếu đã bắt đầu đo ở bước 4, dùng lệnh `status` để xem tiến độ.
+Hướng dẫn này dành cho quy trình cũ chạy Python trực tiếp trên Linux. Nếu chạy bằng Docker Compose, dùng [hướng dẫn bộ đo Docker](docker-runner.md) để theo dõi đúng thư mục kết quả.
 
 ## Chạy tự động nhiều cấu hình
 
