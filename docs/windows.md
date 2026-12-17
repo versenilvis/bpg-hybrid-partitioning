@@ -7,7 +7,7 @@
 | Windows–Windows | PowerShell | PowerShell |
 | Linux–Windows | Bash trên Linux | PowerShell |
 
-**Phạm vi thử nghiệm** — Đã thử khởi tạo, xem trạng thái và khởi động lại node bằng PowerShell 7 trên Docker Linux với địa chỉ mạng mô phỏng. Chưa xác nhận trên Docker Desktop và Tailscale giữa hai máy Windows thật.
+**Phạm vi thử nghiệm** - Đã thử khởi tạo, xem trạng thái và khởi động lại node bằng PowerShell 7 trên Docker Linux với địa chỉ mạng mô phỏng. Chưa xác nhận trên Docker Desktop và Tailscale giữa hai máy Windows thật.
 
 Script chỉ dựng cụm. Bộ đo TN1/TN2 dùng Bash và IP nội bộ của PostgreSQL nên cần Linux ở máy A. Nếu có hai laptop Windows và cần đo, dùng [Ubuntu trong máy ảo](docker-two-hosts.md) cho A ngay từ đầu và làm theo dòng Linux–Windows.
 

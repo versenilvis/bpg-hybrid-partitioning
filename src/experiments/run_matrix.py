@@ -191,7 +191,7 @@ def setup(directory, source, w1, logs):
 def report(pairs, clients, test_count):
     def latency(result):
         if any(run["committed"] < 20 for run in result["runs"]):
-            return "—"
+            return "-"
         return f"{result['p95_ms']/1000:.2f}"
 
     missing = []
@@ -221,7 +221,7 @@ def report(pairs, clients, test_count):
                         missing.append(f"- W0={w0}, W1={w1}, {layout}, {client} client, "
                                        f"lượt {run['repeat']} có {run['committed']} mẫu")
     if missing:
-        timing.extend(["", "Dấu — nghĩa là có lượt dưới 20 mẫu, khi đó p95 chính là giá trị lớn nhất. "
+        timing.extend(["", "Dấu - nghĩa là có lượt dưới 20 mẫu, khi đó p95 chính là giá trị lớn nhất. "
                        "TPS vẫn tính cả các lượt 0 mẫu.", "", *missing])
     save(ROOT / "report.md", "\n".join(lines + timing) + "\n")
 
