@@ -1,5 +1,7 @@
 # Chạy Docker trên hai máy có Windows
 
+**Dùng PowerShell trực tiếp trên Windows** theo [hướng dẫn dựng cụm](windows.md). Với Windows–Linux, đặt máy Linux làm site 1 để chạy BenchBase. Với hai máy Windows, nếu cần đo cả TN1 và TN2, dùng máy ảo Ubuntu như bên dưới.
+
 | Hai máy vật lý | Máy A · site 1, chạy thực nghiệm | Máy B · site 2 |
 |---|---|---|
 | Windows và Windows | Ubuntu trong máy ảo | Ubuntu trong máy ảo |

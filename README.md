@@ -15,7 +15,7 @@ python -m pip install -e .
 python -m src.experiments.run_matrix --plan
 ```
 
-[Docker trên Windows–Windows hoặc Windows–Linux](docs/docker-two-hosts.md) · [Chạy thực nghiệm TPC-C](docs/run-tpcc.md)
+[PowerShell trên Windows](docs/windows.md) · [Docker trên hai máy](docs/docker-two-hosts.md) · [Chạy thực nghiệm TPC-C](docs/run-tpcc.md)
 
 > [!IMPORTANT]
 > Để đảm bảo tính chính xác và cũng như ít xảy ra lỗi trong quá trình chạy thực nghiệm, hãy dùng toàn bộ môi trường là Linux
