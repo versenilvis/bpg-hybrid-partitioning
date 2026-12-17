@@ -1,6 +1,42 @@
 # Thực nghiệm TPC-C trên hai máy
 
-Hướng dẫn này dành cho quy trình cũ chạy Python trực tiếp trên Linux. Nếu chạy bằng Docker Compose, dùng [hướng dẫn bộ đo Docker](docker-runner.md) để theo dõi đúng thư mục kết quả.
+Hướng dẫn này dành cho quy trình cũ chạy Python trực tiếp trên Linux. Nếu chạy bằng Docker Compose, chọn [hướng dẫn theo hệ điều hành](../README.md).
+
+## Chuẩn bị máy A
+
+Sau khi dựng cụm, đặt biến `A` bằng lệnh `A="$(tailscale ip -4 | head -1)"`.
+
+Máy B chỉ cần giữ node đang chạy. Trên A, cài Git, Python 3.10 trở lên, mô-đun `venv`, `psql` và `flock`. Ví dụ trên Ubuntu 24.04 với bản clone mới.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git python3 python3-venv postgresql-client util-linux
+git clone https://github.com/versenilvis/bpg-hybrid-partitioning.git
+cd bpg-hybrid-partitioning
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+```
+
+Nếu đã cài dự án, chỉ cần vào thư mục dự án và kích hoạt lại môi trường Python. Chuẩn bị gateway PostgreSQL và BenchBase trên A.
+
+```bash
+cp -n .env.example .env
+grep -q '^CRDB_LOCAL_IP=' .env || printf '\nCRDB_LOCAL_IP=%s\n' "$A" >> .env
+chmod 600 .env
+git clone --depth 1 https://github.com/cmu-db/benchbase.git src/benchbase-tpcc
+docker compose -p ddbm up -d --wait postgres
+docker compose -p ddbm build app
+bash src/scripts/run_experiments.sh --plan
+```
+
+Nếu đã có `.env`, kiểm tra `CRDB_LOCAL_IP` là IP của A. Tên dự án Compose `ddbm` giúp script tìm đúng `ddbm-postgres-1` và `ddbm-app:latest`. Mật khẩu mẫu PostgreSQL chỉ dùng trong mạng Docker thử nghiệm. Lệnh `--plan` chỉ in kế hoạch.
+
+**Chỉ chạy lệnh sau khi cần tạo dữ liệu thử mới.** Lệnh này xoá database `tpcc` và snapshot `tpcc_clean` cũ. Kiểm tra cụm có quyền sử dụng tính năng sao lưu và khôi phục trước khi chạy.
+
+```bash
+bash src/scripts/crdb_tpcc.sh load
+```
 
 ## Chạy tự động nhiều cấu hình
 

@@ -7,41 +7,17 @@
 > [!IMPORTANT]
 > Bộ thực nghiệm hiện chỉ hỗ trợ **đúng 2 máy**, mỗi máy chạy một node CockroachDB. Chưa hỗ trợ cụm từ 3 máy trở lên.
 
-## 0. Chọn cấu hình của bạn
+## Cài đặt và chạy thực nghiệm
 
-**Máy A** chạy site 1, bộ đo và lưu kết quả. **Máy B** chạy site 2. Cài Docker và Tailscale trên cả hai máy. Trên Windows, dùng PowerShell 7 và Docker Desktop ở chế độ Linux containers. Không cần cài Ubuntu, Python hoặc Java riêng.
+Chọn hướng dẫn phù hợp với hai máy của bạn. Mỗi hướng dẫn đi từ cài đặt Docker đến chạy TN1, TN2 và xem báo cáo.
 
-| Nếu bạn dùng | Máy A | Máy B |
+| Hướng dẫn | Máy A · chạy bộ đo | Máy B · site 2 |
 |---|---|---|
-| 2 máy Windows | Windows | Windows |
-| 1 máy Windows và 1 máy Linux | Linux | Windows |
-| 2 máy Linux (khuyến nghị) | Linux | Linux hoặc VPS Linux |
+| [Windows - Windows](docs/windows-windows.md) | Windows | Windows |
+| [Windows - Linux](docs/windows-linux.md) | Linux | Windows |
+| [Linux - Linux](docs/linux-linux.md) **(khuyến nghị)** | Linux | Linux hoặc VPS Linux |
 
-<a id="cluster"></a>
-
-## 1. Dựng cụm CockroachDB
-
-- **A chạy Windows** - [Khởi tạo A, cho B tham gia và kiểm tra hai node](docs/windows.md).
-- **A chạy Linux** - [Khởi tạo A và chọn lệnh cho B theo hệ điều hành](docs/linux.md).
-
-Chỉ tiếp tục khi cả hai node báo `YES`. Đường chạy Windows còn cần kiểm chứng trên hai máy thật.
-
-## 2. Chuẩn bị bộ đo trên máy A
-
-Từ thư mục gốc của dự án, làm theo [hướng dẫn kết nối bộ đo Docker với site 1 và nạp dữ liệu](docs/docker-runner.md). Máy B chỉ cần giữ node hoạt động.
-
-<a id="run"></a>
-
-## 3. Chạy TN1 và TN2 trên máy A
-
-Dùng cùng hai lệnh sau trong PowerShell hoặc Bash. Lệnh đầu in kế hoạch, lệnh sau chạy cả hai thí nghiệm.
-
-```sh
-docker compose -f compose.tpcc.yml run --rm runner plan
-docker compose -f compose.tpcc.yml run --rm runner run
-```
-
-Giữ hai máy hoạt động đến khi hoàn tất. [Xem tiến độ và chạy tiếp khi bị ngắt](docs/docker-runner.md#status). Báo cáo nằm ở `src/result/docker/tpcc_matrix/report.md`.
+> Trên Windows, dùng PowerShell 7 và Docker Desktop.
 
 ## Thành viên
 
