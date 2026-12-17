@@ -116,10 +116,14 @@ gateway() {
     python -B -m src.experiments.benchbase_gateway --fragments tpcc_fragments "$@"
 }
 
-case "$mode" in
-    prepare)
+read_baseline() {
         read -r base_db base_backup < <(python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["database"],r["backup"])' \
             "$out/$layout-baseline.json")
+}
+
+case "$mode" in
+    prepare)
+        read_baseline
         restore "$base_db" "$base_backup" "$template"
         python -B -m src.experiments.deploy_benchbase "$out/$layout-optimized.json"
         python -B -m src.experiments.deploy_benchbase --verify-restored
@@ -128,12 +132,24 @@ BACKUP DATABASE :"template" INTO :'snapshot';
 SQL
         printf '%s\n' "$snapshot" > "$out/$layout-tn2-ready"
         ;;
-    trace)
+    trace|trace-before)
+        stage=tn2
         attempt="${TN2_TRACE_ATTEMPT:-1}"
         [[ "$attempt" =~ ^[1-9][0-9]*$ ]]
         suffix=""
         if [[ "$attempt" != 1 ]]; then suffix="_a$attempt"; fi
-        if [[ "${TN2_TRACE_ON_TEMPLATE:-0}" == 1 ]]; then
+        if [[ "$mode" == trace-before ]]; then
+            stage=tn1
+            read_baseline
+            db="${template}_before$suffix"
+            suffix="_before$suffix"
+            restore "$base_db" "$base_backup" "$db"
+            # Tạo cùng giao diện gateway nhưng giữ nguyên các cột ở bảng gốc.
+            if [[ ! -e "$out/$db-empty" ]]; then
+                python -B -m src.experiments.deploy_benchbase <(echo '{"0":{},"1":{}}')
+                touch "$out/$db-empty"
+            fi
+        elif [[ "${TN2_TRACE_ON_TEMPLATE:-0}" == 1 ]]; then
             # Bản đã backup được dùng riêng để phát lại. Các lượt đo vẫn restore từ backup.
             [[ "$attempt" == 1 && "$(cat "$out/$layout-tn2-ready")" == "$snapshot" ]]
             db="$template"
@@ -161,7 +177,7 @@ SQL
             replay_args=(--capture "${logs[@]}" --tune-prefix 16)
         fi
         python -Bu -m src.experiments.replay_benchbase_routes "${replay_args[@]}" \
-            --reference "$out/$layout-sites.json" --output "$out/$layout-tn2-routes.json"
+            --reference "$out/$layout-sites.json" --output "$out/$layout-$stage-routes.json"
         ;;
     bench|bench-prepare)
         clients="${3:?Cần 4, 8 hoặc 16 client}"

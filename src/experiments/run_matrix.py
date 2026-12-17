@@ -190,14 +190,16 @@ def setup(directory, source, w1, logs):
 
 def report(pairs, clients, test_count):
     def latency(result):
-        return "—" if result["p95_ms"] is None else f"{result['p95_ms']/1000:.2f}"
+        if any(run["committed"] < 20 for run in result["runs"]):
+            return "—"
+        return f"{result['p95_ms']/1000:.2f}"
 
     missing = []
     lines = ["# Kết quả TPC-C trên hai site", "",
              f"Cùng {test_count} giao dịch kiểm thử. TPS và p95 là trung vị của ba lượt.", "",
              "## Giao dịch liên máy (%)", "",
-             "TN1 đếm site chứa dữ liệu qua dấu vết KV của CockroachDB. TN2 đếm site do gateway "
-             "ghi nhận. Chỉ so sánh hai pipeline trong cùng một giai đoạn.", "",
+             "Cả hai giai đoạn đếm site dữ liệu do cùng gateway ghi nhận. "
+             "Chỉ số này không đo số gói tin hay các lần đọc chỉ mục.", "",
              "| W0 | W1 | TN1 NewSQL | TN1 BPG | TN2 NewSQL | TN2 BPG |", "|---:|---:|---:|---:|---:|---:|"]
     timing = ["", "## Hiệu năng sau tối ưu", "",
               "| W0 | W1 | Client | p95 NewSQL (s) | p95 BPG (s) | TPS NewSQL | TPS BPG |",
@@ -215,11 +217,12 @@ def report(pairs, clients, test_count):
                           f"| {left['tps']:.3f} | {right['tps']:.3f} |")
             for layout, result in zip(LAYOUTS, (left, right)):
                 for run in result["runs"]:
-                    if not run["committed"]:
-                        missing.append(f"- W0={w0}, W1={w1}, {layout}, {client} client, lượt {run['repeat']}")
+                    if run["committed"] < 20:
+                        missing.append(f"- W0={w0}, W1={w1}, {layout}, {client} client, "
+                                       f"lượt {run['repeat']} có {run['committed']} mẫu")
     if missing:
-        timing.extend(["", "Các lượt dưới đây ghi nhận 0 TPS. Dấu — nghĩa là thiếu mẫu để tính "
-                       "trung vị p95 của đủ ba lượt.", "", *missing])
+        timing.extend(["", "Dấu — nghĩa là có lượt dưới 20 mẫu, khi đó p95 chính là giá trị lớn nhất. "
+                       "TPS vẫn tính cả các lượt 0 mẫu.", "", *missing])
     save(ROOT / "report.md", "\n".join(lines + timing) + "\n")
 
 
@@ -268,6 +271,7 @@ def main():
         raise ValueError("Snapshot của đợt này cần TPCC_WAREHOUSES=2")
     ROOT.mkdir(parents=True, exist_ok=True)
     config = ROOT / "config.json"
+    args.gateway_version = 2
     if config.exists() and read(config) != vars(args):
         raise ValueError("Cấu hình khác đợt đang lưu. Dùng TPCC_MATRIX_DIR mới.")
     save(config, vars(args))
@@ -297,6 +301,14 @@ def main():
         tag = retry(f"{label} · triển khai TN2", lambda: setup(directory, source, w1, logs))
         os.environ["TPCC_RUN_TAG"] = tag
         for layout in LAYOUTS:
+            # Các cặp cùng W0 có chung dữ liệu trước tối ưu và tập kiểm thử.
+            baseline = source / f"{layout}-tn1-routes.json"
+            if not baseline.exists():
+                retry(f"{label} · kiểm tra TN1 qua gateway {layout}", lambda: command(
+                    *TN2, "trace-before", layout, TN2_TRACE_ATTEMPT=str(secrets.randbelow(900000) + 100000)))
+                save(baseline, read(directory / baseline.name))
+            else:
+                save(directory / baseline.name, read(baseline))
             if not (directory / f"{layout}-tn2-routes.json").exists():
                 retry(f"{label} · kiểm tra giao dịch {layout}", lambda: command(
                     *TN2, "trace", layout, TN2_TRACE_ATTEMPT=str(secrets.randbelow(900000) + 100000)))

@@ -81,9 +81,17 @@ def summarize(directory, client_counts=(4, 16)):
         snapshot = {"tables": base_counts[f"tpcc_initial_tn2_final_{layout}"],
                     "fragments": {site: details["fragments"]
                                   for site, details in allocation[layout]["sites"].items()}}
-        before = json.loads((directory / f"{layout}-sites.json").read_text())
+        # Giữ khả năng kiểm tra lại các đợt cũ vốn chỉ có dấu vết KV của TN1.
+        gateway = directory / f"{layout}-tn1-routes.json"
+        if gateway.exists():
+            before = json.loads(gateway.read_text())
+            sites_before = before["sites"]
+            if before["transactions"] != count or before["cross_site"] != sites_before.count([1, 2]):
+                raise ValueError(f"Sai số giao dịch trong kết quả TN1 của {layout}")
+        else:
+            sites_before = [r["data_sites"] for r in json.loads((directory / f"{layout}-sites.json").read_text())]
         after = json.loads((directory / f"{layout}-tn2-routes.json").read_text())
-        samples = ([record["data_sites"] for record in before], after["sites"])
+        samples = (sites_before, after["sites"])
         if any(len(sites) != count or any(site not in ([1], [2], [1, 2]) for site in sites) for sites in samples):
             raise ValueError(f"Thiếu hoặc sai dấu vết site của {layout}")
         cross_before, cross_after = (sum(len(present) == 2 for present in sites) for sites in samples)

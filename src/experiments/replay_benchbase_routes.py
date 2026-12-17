@@ -5,6 +5,7 @@ from contextlib import closing
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 
 import psycopg2
@@ -15,6 +16,16 @@ from .replay_benchbase import captured_transactions, transaction_digest
 
 
 def gateway_sql(statement, stock_template):
+    # Delivery chọn đơn cũ nhất. Đánh dấu site của dòng trả về sau LIMIT,
+    # tránh đếm luôn các ứng viên bị loại trong lúc sắp xếp.
+    delivery = re.fullmatch(
+        r"SELECT\s+NO_O_ID\s+FROM\s+new_order\s+WHERE\s+"
+        r"(NO_D_ID\s*=\s*\('\d+'::int4\)\s+AND\s+NO_W_ID\s*=\s*\('\d+'::int4\))"
+        r"\s+ORDER\s+BY\s+NO_O_ID\s+ASC\s+LIMIT\s+1;?", statement.strip(), re.I)
+    if delivery:
+        return ("SELECT no_o_id FROM (SELECT no_o_id, placement_site FROM tpcc_source.new_order "
+                f"WHERE {delivery[1]} ORDER BY no_o_id ASC LIMIT 1) AS chosen "
+                "WHERE public.record_accessed_site(chosen.placement_site)")
     if "AS STOCK_COUNT" not in statement.upper():
         return statement
     node = parse_one(statement, read="postgres")

@@ -46,14 +46,19 @@ def bridge_table(cur, table, columns, fragment_schema, *, trace_routes=False):
     selected = sql.SQL(", ").join(
         sql.Identifier("merged" if col in fragmented_columns else "source", col) for col in columns
     )
+    # Gateway chỉ phục vụ các câu TPC-C trực tiếp. Với SELECT * hoặc dạng
+    # không nhận diện được, giữ cách ghép đầy đủ để không bỏ sót dữ liệu.
     lookups = []
     site_mark = [sql.SQL("PERFORM public.record_accessed_site({});").format(sql.Literal(site))
                  if trace_routes else sql.SQL("") for site in (1, 2)]
     for site, part in enumerate(parts, 1):
         route = sql.SQL(" AND public.record_accessed_site({})").format(sql.Literal(site)) if trace_routes else sql.SQL("")
-        lookups.append(sql.SQL("""
+        lookups.append(sql.SQL(r"""
             CASE WHEN EXISTS (SELECT 1 FROM tpcc_source.fragment_routes
-                WHERE site = {} AND source_table = {} AND tuple_key = {} AND serves_reads)
+                WHERE site = {} AND source_table = {} AND tuple_key = {} AND serves_reads
+                  AND (current_query() !~* '^\s*(select|update)\s'
+                       OR current_query() ~ '[*;]'
+                       OR attrs && regexp_split_to_array(lower(current_query()), '[^a-z0-9_]+')))
             THEN (SELECT attrs FROM {} WHERE source_table = {} AND tuple_key = {}{}) END
         """).format(sql.Literal(site), sql.Literal(table), key_for("source"),
                     part, sql.Literal(table), key_for("source"), route))
@@ -114,12 +119,14 @@ def bridge_table(cur, table, columns, fragment_schema, *, trace_routes=False):
               FROM jsonb_each(to_jsonb(NEW)) WHERE value IS DISTINCT FROM (to_jsonb(OLD) -> key);
             IF patch = '{{}}'::jsonb THEN RETURN NEW; END IF;
             IF EXISTS (SELECT 1 FROM tpcc_source.fragment_routes
-                WHERE site = 1 AND source_table = TG_TABLE_NAME AND tuple_key = old_key) THEN
+                WHERE site = 1 AND source_table = TG_TABLE_NAME AND tuple_key = old_key
+                    AND attrs && ARRAY(SELECT jsonb_object_keys(patch))) THEN
                 {}
                 SELECT attrs INTO site1 FROM {} WHERE source_table = {} AND tuple_key = old_key;
             END IF;
             IF EXISTS (SELECT 1 FROM tpcc_source.fragment_routes
-                WHERE site = 2 AND source_table = TG_TABLE_NAME AND tuple_key = old_key) THEN
+                WHERE site = 2 AND source_table = TG_TABLE_NAME AND tuple_key = old_key
+                    AND attrs && ARRAY(SELECT jsonb_object_keys(patch))) THEN
                 {}
                 SELECT attrs INTO site2 FROM {} WHERE source_table = {} AND tuple_key = old_key;
             END IF;

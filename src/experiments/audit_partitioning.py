@@ -34,8 +34,10 @@ def audit(directory, layout):
         raise ValueError("Phương án sau tối ưu không khớp các cột của W1")
 
     changes = {"one_to_two": [], "two_to_one": []}
-    for i, (original, route) in enumerate(zip(read("sites"), read("tn2-routes")["sites"], strict=True), 1):
-        if len(original["data_sites"]) != len(route):
+    baseline = (read("tn1-routes")["sites"] if (directory / f"{layout}-tn1-routes.json").exists()
+                else [row["data_sites"] for row in read("sites")])
+    for i, (original, route) in enumerate(zip(baseline, read("tn2-routes")["sites"], strict=True), 1):
+        if len(original) != len(route):
             changes["one_to_two" if len(route) == 2 else "two_to_one"].append(i)
     return {"w1_before": graph_stats(requests, before), "w1_after": graph_stats(requests, after), **changes}
 
