@@ -28,7 +28,7 @@ $B = Read-Host 'IP Tailscale máy B'
 .\src\scripts\crdb.ps1 -Action init -Site 1
 ```
 
-Trên Linux, làm theo [bước 1 và phần máy A ở bước 2](docker-two-hosts.md) thay cho hai lệnh PowerShell. Chỉ chạy `init` một lần cho cụm mới. Khi thấy `Cluster successfully initialized`, chuyển sang B.
+Trên Linux, làm theo [bước 1 và phần máy A ở bước 2](linux.md) thay cho hai lệnh PowerShell. Chỉ chạy `init` một lần cho cụm mới. Khi thấy `Cluster successfully initialized`, chuyển sang B.
 
 ## 2. Máy B
 
@@ -53,7 +53,7 @@ Test-NetConnection -ComputerName $B -Port 26257
 .\src\scripts\crdb.ps1 -Action status -Site 1
 ```
 
-Nếu A chạy Linux, quay lại bước kiểm tra hai node và cấu hình một bản sao ở [hướng dẫn Docker](docker-two-hosts.md) trước khi nạp TPC-C. Chỉ chuyển sang đo khi cả hai node hoạt động. Không chạy `crdb.sh up` hoặc `reset` trên cụm này.
+Nếu A chạy Linux, quay lại bước kiểm tra hai node và cấu hình một bản sao ở [hướng dẫn Linux](linux.md) trước khi nạp TPC-C. Chỉ chuyển sang đo khi cả hai node hoạt động. Không chạy `crdb.sh up` hoặc `reset` trên cụm này.
 
 ## Dừng và chạy lại
 

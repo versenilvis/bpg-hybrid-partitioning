@@ -1,6 +1,6 @@
 # Thực nghiệm TPC-C trên hai máy
 
-Nếu có máy Windows, hãy [chuẩn bị hai máy với Docker](docker-two-hosts.md) trước.
+Chuẩn bị cụm theo [hướng dẫn Linux và VPS](linux.md) hoặc [hướng dẫn cho máy Windows](docker-two-hosts.md) trước khi chạy.
 
 ## Chạy tự động nhiều cấu hình
 

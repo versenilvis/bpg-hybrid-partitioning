@@ -15,10 +15,10 @@ python -m pip install -e .
 python -m src.experiments.run_matrix --plan
 ```
 
-[PowerShell trên Windows](docs/windows.md) · [Docker trên hai máy](docs/docker-two-hosts.md) · [Chạy thực nghiệm TPC-C](docs/run-tpcc.md)
+[Linux và VPS](docs/linux.md) · [Windows với PowerShell](docs/windows.md) · [Windows với Ubuntu](docs/docker-two-hosts.md) · [Chạy thực nghiệm TPC-C](docs/run-tpcc.md)
 
 > [!IMPORTANT]
-> Để đảm bảo tính chính xác và cũng như ít xảy ra lỗi trong quá trình chạy thực nghiệm, hãy dùng toàn bộ môi trường là Linux
+> Nhóm khuyến nghị dùng Linux trên cả hai máy để chạy đầy đủ TN1 và TN2.
 
 ## Thành viên
 
