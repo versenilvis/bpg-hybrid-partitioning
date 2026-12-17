@@ -16,3 +16,6 @@ src/*.egg-info/
 
 /src/benchbase-tpcc/
 .venv/
+
+/.agents/
+/docs/Data_partitioning_pipeline (3).pdf
