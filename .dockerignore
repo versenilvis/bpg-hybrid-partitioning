@@ -9,4 +9,7 @@ src/*.egg-info
 src/benchbase-tpcc
 src/result
 .env
+.env.*
+!.env.example
 note.md
+.venv/

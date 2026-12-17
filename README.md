@@ -15,7 +15,7 @@ python -m pip install -e .
 python -m src.experiments.run_matrix --plan
 ```
 
-[Hướng dẫn chạy thực nghiệm TPC-C trên hai máy](docs/run-tpcc.md)
+[Docker trên Windows–Windows hoặc Windows–Linux](docs/docker-two-hosts.md) · [Chạy thực nghiệm TPC-C](docs/run-tpcc.md)
 
 ## Thành viên
 

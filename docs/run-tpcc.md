@@ -1,5 +1,7 @@
 # Thực nghiệm TPC-C trên hai máy
 
+Nếu có máy Windows, hãy [chuẩn bị hai máy với Docker](docker-two-hosts.md) trước.
+
 ## Chạy tự động nhiều cấu hình
 
 [Xem kết quả 72 lượt đo và cách phân biệt hai cách đếm site](tpcc-workload-matrix.md)
