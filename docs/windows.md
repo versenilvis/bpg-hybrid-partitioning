@@ -11,6 +11,8 @@
 
 Script chỉ dựng cụm. Bộ đo TN1/TN2 dùng Bash và IP nội bộ của PostgreSQL nên cần Linux ở máy A. Nếu có hai laptop Windows và cần đo, dùng [Ubuntu trong máy ảo](docker-two-hosts.md) cho A ngay từ đầu và làm theo dòng Linux–Windows.
 
+<a id="prepare"></a>
+
 ## Chuẩn bị
 
 - Cài PowerShell 7, Docker Desktop ở chế độ Linux containers và Tailscale trên mỗi máy Windows. Mở **PowerShell 7** tại thư mục gốc dự án.
@@ -30,30 +32,38 @@ $B = Read-Host 'IP Tailscale máy B'
 
 Trên Linux, làm theo [bước 1 và phần máy A ở bước 2](linux.md) thay cho hai lệnh PowerShell. Chỉ chạy `init` một lần cho cụm mới. Khi thấy `Cluster successfully initialized`, chuyển sang B.
 
-## 2. Máy B
+<a id="site2"></a>
+
+## 2. Máy B chạy Windows
+
+Sau khi máy A khởi tạo xong, mở PowerShell 7 tại thư mục gốc của bản clone trên B. Dùng Docker Desktop ở chế độ Linux containers và kết nối Tailscale như [phần chuẩn bị](#prepare). Không cần cài Ubuntu trên B.
 
 ```powershell
 $A = Read-Host 'IP Tailscale máy A'
-Test-NetConnection -ComputerName $A -Port 26257
+if (!(Test-NetConnection -ComputerName $A -Port 26257 -InformationLevel Quiet)) {
+    throw 'Kiểm tra kết nối Tailscale và cổng 26257 trên máy A.'
+}
 .\src\scripts\crdb.ps1 -Action up -Site 2 -PeerIP $A
 .\src\scripts\crdb.ps1 -Action status -Site 2
 ```
 
-Nếu `TcpTestSucceeded` là `False`, kiểm tra kết nối tới A trước khi bật B. Chờ vài giây rồi chạy lại `status` nếu B đang gia nhập cụm. Kết quả mong đợi gồm hai dòng sau.
+Chờ vài giây rồi chạy lại `status` nếu B đang gia nhập cụm. Kết quả mong đợi gồm hai dòng sau.
 
 ```text
 1,site=1,YES
 2,site=2,YES
 ```
 
-Trên A chạy Windows, kiểm tra chiều ngược lại.
+Nếu A chạy Linux hoặc Ubuntu trong máy ảo, quay lại [cấu hình và kiểm tra cụm trên A](linux.md#verify).
+
+Chỉ khi A cũng chạy PowerShell trực tiếp, kiểm tra chiều ngược lại.
 
 ```powershell
 Test-NetConnection -ComputerName $B -Port 26257
 .\src\scripts\crdb.ps1 -Action status -Site 1
 ```
 
-Nếu A chạy Linux, quay lại bước kiểm tra hai node và cấu hình một bản sao ở [hướng dẫn Linux](linux.md) trước khi nạp TPC-C. Chỉ chuyển sang đo khi cả hai node hoạt động. Không chạy `crdb.sh up` hoặc `reset` trên cụm này.
+Chỉ chuyển sang đo khi cả hai node hoạt động. Không chạy `crdb.sh up` hoặc `reset` trên cụm này.
 
 ## Dừng và chạy lại
 

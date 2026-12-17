@@ -13,11 +13,13 @@ Máy A chạy thực nghiệm và lưu kết quả. Máy B chạy node thứ hai
 
 ### Nếu bạn dùng 2 máy Windows
 
-[Tạo máy ảo Ubuntu trên mỗi máy](docs/docker-two-hosts.md). Chọn một máy làm A, máy còn lại làm B. Từ bước 2, chạy lệnh trong Ubuntu trên cả hai máy.
+- **Máy A (site 1)** chạy bộ đo trong [máy ảo Ubuntu](docs/docker-two-hosts.md).
+- **Máy B (site 2)** chạy [crdb.ps1](src/scripts/crdb.ps1) trực tiếp bằng PowerShell 7 với Docker Desktop và Tailscale. Không cần cài Ubuntu trên B.
 
 ### Nếu bạn dùng 1 máy Windows và 1 máy Linux
 
-Dùng máy Linux làm A. Trên máy Windows, [tạo máy ảo Ubuntu](docs/docker-two-hosts.md) làm B. Từ bước 2, chạy lệnh trực tiếp trên A và trong Ubuntu trên B.
+- **Máy A (site 1)** là máy Linux, chạy bộ đo bằng Bash.
+- **Máy B (site 2)** là máy Windows, chạy [crdb.ps1](src/scripts/crdb.ps1) bằng PowerShell 7 với Docker Desktop và Tailscale. Không cần cài Ubuntu trên B.
 
 ### Nếu bạn dùng 2 máy Linux (khuyến nghị)
 
@@ -27,7 +29,11 @@ Chọn máy chính làm A và máy Linux còn lại hoặc VPS Linux làm B. Ch�
 
 ## 2. Kết nối hai máy và dựng cụm
 
-Làm theo [hướng dẫn dựng cụm CockroachDB](docs/linux.md). Cài Docker và Tailscale trên cả hai máy, khởi tạo site 1 trên A rồi cho site 2 trên B tham gia. Chỉ tiếp tục khi cả hai node đều báo `is_live=YES`.
+1. [Chuẩn bị mạng và khởi tạo site 1 trên A](docs/linux.md). Nếu A dùng máy ảo, lấy IP Tailscale bên trong Ubuntu.
+2. Khi A báo `Cluster successfully initialized`, khởi động site 2 theo [hướng dẫn PowerShell cho B dùng Windows](docs/windows.md#site2) hoặc [hướng dẫn Bash cho B dùng Linux](docs/linux.md#site2).
+3. Quay lại A để [cấu hình và kiểm tra cụm](docs/linux.md#verify). Chỉ tiếp tục khi cả hai node đều báo `is_live=YES`.
+
+Cấu hình site 2 trên Windows chưa được kiểm thử đầy đủ trên hai máy thật.
 
 ## 3. Chuẩn bị dữ liệu trên máy A
 

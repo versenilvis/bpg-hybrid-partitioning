@@ -1,16 +1,18 @@
-# Linux - Chạy TPC-C trên hai máy với Docker
+# Dựng cụm CockroachDB với máy A chạy Linux
 
-Dùng hai máy Linux vật lý hoặc một máy Linux và một VPS Linux. Máy A chạy CockroachDB site 1, PostgreSQL, BenchBase và script đo. Máy B chạy CockroachDB site 2.
+Máy A chạy CockroachDB site 1, PostgreSQL, BenchBase và script đo. Dùng Bash trên Linux hoặc trong máy ảo Ubuntu. Máy B chạy site 2 trên Linux, VPS Linux hoặc Windows. Không cần SSH giữa hai máy.
 
-Hướng dẫn này dùng hai terminal Bash, mỗi máy một terminal. Không cần SSH giữa hai máy. Nếu đã có cụm, nhập IP theo bước 1, bỏ qua phần tạo node và chỉ chạy truy vấn SELECT ở bước 2. Dùng lại snapshot nếu có.
+Nếu đã có cụm, nhập IP theo bước 1, bỏ qua phần tạo node và chỉ chạy truy vấn SELECT ở bước 2. Dùng lại snapshot nếu có.
 
 ## 1. Chuẩn bị cả hai máy
 
-Cài [Docker Engine và Compose](https://docs.docker.com/engine/install/ubuntu/) cùng [Tailscale](https://tailscale.com/download/linux) trong từng hệ điều hành Linux. Dùng tài khoản chạy được Docker. Kết nối hai máy vào cùng mạng Tailscale và lấy IP bằng `tailscale ip -4` bên trong Linux.
+Trên B dùng Windows, [chuẩn bị PowerShell, Docker Desktop và Tailscale](windows.md#prepare). Chưa chạy `up` cho đến khi máy A khởi tạo xong.
+
+Cài [Docker Engine và Compose](https://docs.docker.com/engine/install/ubuntu/) cùng [Tailscale](https://tailscale.com/download/linux) trong từng hệ điều hành Linux. Dùng tài khoản chạy được Docker. Kết nối hai máy vào cùng mạng Tailscale và lấy IP bằng `tailscale ip -4` trên từng máy.
 
 **Chỉ dùng dữ liệu giả trong mạng thử nghiệm riêng.** [CockroachDB chạy với `--insecure`](https://www.cockroachlabs.com/docs/stable/cockroach-start) cho phép người kết nối toàn quyền truy cập. Giới hạn TCP 26257 trong chính sách Tailscale cho đúng hai máy, không mở cổng ra Internet. Dùng máy thử nghiệm chưa có container hoặc volume trùng tên. Cấu hình một bản sao không chịu được mất node.
 
-Trên **cả A và B**, dán toàn bộ khối lệnh sau vào Bash. Nhập IP của A trước, IP của B sau trên cả hai máy. Giữ hai cửa sổ này mở để dùng lại biến và hàm `start_site`.
+Dán khối lệnh sau vào Bash trên **A** và chỉ lặp lại trên **B nếu B chạy Linux**. Nhập IP của A trước, IP của B sau. Giữ cửa sổ Bash mở để dùng lại biến và hàm `start_site`.
 
 ```bash
 read -rp 'IP Tailscale máy A > ' A
@@ -38,12 +40,16 @@ start_site 1 "$A"
 docker exec crdb-site1 cockroach init --insecure --host="$A:26257"
 ```
 
-**Máy B** chạy sau khi A khởi tạo thành công.
+<a id="site2"></a>
+
+**Máy B** chạy sau khi A khởi tạo thành công. Nếu B dùng Windows, chạy [crdb.ps1 cho site 2](windows.md#site2) rồi quay lại phần kiểm tra cụm. Chỉ chạy khối Bash dưới đây nếu B dùng Linux.
 
 ```bash
 tailscale ping "$A"
 start_site 2 "$B"
 ```
+
+<a id="verify"></a>
 
 **Máy A** đặt một bản sao cho cụm thử nghiệm mới.
 
