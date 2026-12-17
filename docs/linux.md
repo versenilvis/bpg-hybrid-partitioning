@@ -61,6 +61,8 @@ docker exec crdb-site1 cockroach sql --insecure --host="$A:26257" -e \
 
 Nếu thiếu node, kiểm tra quyền truy cập Tailscale và `docker logs crdb-site2` trên B. Không chạy thêm `crdb.sh up` hoặc `reset` vì các lệnh đó tạo lại container. Sau khi tắt máy, chạy `docker start crdb-site1` trên A và `docker start crdb-site2` trên B nếu IP vẫn giữ nguyên.
 
+<a id="benchbase"></a>
+
 ## 3. Chuẩn bị BenchBase trên máy A
 
 Máy B chỉ cần giữ node đang chạy. Trên A, cài Git, Python 3.10 trở lên, mô-đun `venv`, `psql` và `flock`. Ví dụ trên Ubuntu 24.04 với bản clone mới.
@@ -75,7 +77,7 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
-Nếu đã cài theo README, chỉ cần vào thư mục dự án và kích hoạt lại môi trường Python. Chuẩn bị gateway PostgreSQL và BenchBase trên A.
+Nếu đã cài dự án, chỉ cần vào thư mục dự án và kích hoạt lại môi trường Python. Chuẩn bị gateway PostgreSQL và BenchBase trên A.
 
 ```bash
 cp -n .env.example .env
@@ -95,4 +97,4 @@ Nếu đã có `.env`, kiểm tra `CRDB_LOCAL_IP` là IP của A. Tên dự án 
 bash src/scripts/crdb_tpcc.sh load
 ```
 
-Tiếp tục theo [hướng dẫn thực nghiệm](run-tpcc.md) trên A. Giữ cả hai máy hoạt động trong suốt thời gian đo.
+Tiếp tục với [bước 4 trong README](../README.md#run) trên A. Giữ cả hai máy hoạt động trong suốt thời gian đo.

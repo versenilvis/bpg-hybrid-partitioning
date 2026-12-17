@@ -1,6 +1,4 @@
-# Chạy Docker trên hai máy có Windows
-
-**Dùng PowerShell trực tiếp trên Windows** theo [hướng dẫn dựng cụm](windows.md). Với Windows–Linux, đặt máy Linux làm site 1 để chạy BenchBase. Với hai máy Windows, nếu cần đo cả TN1 và TN2, dùng máy ảo Ubuntu như bên dưới.
+# Chuẩn bị Ubuntu trên Windows
 
 | Hai máy vật lý | Máy A · site 1, chạy thực nghiệm | Máy B · site 2 |
 |---|---|---|
@@ -11,4 +9,6 @@ Trên mỗi máy Windows, tạo một máy ảo Ubuntu 24.04 bằng [Hyper-V](ht
 
 Các lệnh khởi tạo cụm đã được thử với hai container Linux trên cùng một máy. Chưa kiểm thử toàn bộ quy trình qua hai máy Windows.
 
-Khi mỗi máy đã có môi trường Linux, tiếp tục từ bước 1 trong [hướng dẫn Linux trên hai máy](linux.md). Dùng IP Tailscale của Ubuntu trong máy ảo.
+Khi Ubuntu đã có Internet, quay lại [bước 2 trong README](../README.md#cluster). Dùng IP Tailscale của Ubuntu trong máy ảo.
+
+Nếu chỉ muốn dựng cụm trực tiếp trên Windows, xem [script PowerShell](windows.md). Script này chưa chạy được toàn bộ TN1 và TN2 trên Windows thuần.

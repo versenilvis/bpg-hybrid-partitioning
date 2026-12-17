@@ -1,6 +1,6 @@
 # Thực nghiệm TPC-C trên hai máy
 
-Chuẩn bị cụm theo [hướng dẫn Linux và VPS](linux.md) hoặc [hướng dẫn cho máy Windows](docker-two-hosts.md) trước khi chạy.
+Hoàn tất [các bước 1 đến 3 trong README](../README.md) trước khi chạy. Nếu đã bắt đầu đo ở bước 4, dùng lệnh `status` để xem tiến độ.
 
 ## Chạy tự động nhiều cấu hình
 
