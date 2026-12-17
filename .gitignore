@@ -13,3 +13,4 @@ src/*.egg-info/
 /testing/
 
 /src/benchbase-tpcc/
+.venv/
