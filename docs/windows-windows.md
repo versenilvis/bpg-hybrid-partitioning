@@ -67,7 +67,7 @@ docker exec crdb-site1 cockroach sql --insecure --host=127.0.0.1:26257 -e "ALTER
 
 ## 5. Máy A · Chuẩn bị bộ đo và dữ liệu
 
-Trong thư mục gốc dự án, tạo bộ đo và khởi động PostgreSQL. Docker sẽ tải và biên dịch BenchBase trong lần đầu.
+Mở PowerShell 7 trên máy A (Windows) tại thư mục gốc dự án. Chạy hai lệnh sau để tạo bộ đo và khởi động PostgreSQL. Lần đầu, Docker sẽ tải và biên dịch [BenchBase](https://github.com/cmu-db/benchbase).
 
 ```powershell
 docker compose -f compose.tpcc.yml build runner
@@ -86,11 +86,17 @@ Kiểm tra kết nối. Kết quả cần có cả hai site ở trạng thái `Y
 docker compose -f compose.tpcc.yml run --rm runner check
 ```
 
-**Chỉ nạp dữ liệu khi chưa có bản sao TPC-C hai kho** tại `nodelocal://1/tpcc_clean`. Cụm cần hỗ trợ sao lưu và khôi phục. Lệnh này tạo database `tpcc`, kiểm tra 9 bảng rồi lưu bản sao. Nếu database đã tồn tại, lệnh dừng để giữ dữ liệu.
+### Nạp dữ liệu TPC-C lần đầu
+
+**Không cần tải bộ dữ liệu riêng.** Nếu cụm đã có bản sao TPC-C hai kho hàng tại `nodelocal://1/tpcc_clean`, chuyển sang bước 6.
+
+Nếu chưa có bản sao, hãy đảm bảo cụm hỗ trợ sao lưu và khôi phục rồi chạy lệnh sau trên máy A. Nếu cơ sở dữ liệu `tpcc` đã tồn tại, lệnh sẽ dừng để tránh ghi đè.
 
 ```powershell
 docker compose -f compose.tpcc.yml run --rm runner load
 ```
+
+BenchBase tự sinh dữ liệu cho hai kho hàng và nạp vào CockroachDB. Script kiểm tra 9 bảng rồi lưu bản sao tại `nodelocal://1/tpcc_clean` để dùng lại cho các lần đo sau.
 
 ## 6. Máy A · Chạy thực nghiệm
 

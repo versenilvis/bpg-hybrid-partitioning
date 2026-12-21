@@ -19,16 +19,6 @@ Chọn hướng dẫn phù hợp với hai máy của bạn. Mỗi hướng dẫ
 
 > Trên Windows, dùng PowerShell 7 và Docker Desktop.
 
-## Dữ liệu TPC-C
-
-**Không cần tải bộ dữ liệu riêng.** Ở bước 5 của mỗi hướng dẫn, Docker tải và biên dịch [BenchBase](https://github.com/cmu-db/benchbase). Sau khi kiểm tra kết nối, chạy lệnh sau trên máy A nếu cụm chưa có bản sao TPC-C hai kho hàng.
-
-```bash
-docker compose -f compose.tpcc.yml run --rm runner load
-```
-
-BenchBase tự sinh dữ liệu cho hai kho hàng và nạp vào CockroachDB. Script lưu bản sao tại `nodelocal://1/tpcc_clean` để dùng lại cho các lần đo sau.
-
 ## Thành viên
 
 - [@versenilvis](https://github.com/versenilvis)
